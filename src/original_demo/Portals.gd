@@ -1,9 +1,9 @@
 extends Node3D
 
-@onready var portal_camera2 = $Portal1/SubViewport/CameraOrigin/Camera3D
-@onready var portal_camera1 = $Portal2/SubViewport/CameraOrigin/Camera3D
-@onready var relative_player1 = $Portal2/SubViewport/CameraOrigin/RelativePlayer
-@onready var relative_player2 = $Portal1/SubViewport/CameraOrigin/RelativePlayer
+@onready var portal_camera2 = $Portal1/MeshInstance3D/SubViewport/CameraOrigin/Camera3D
+@onready var portal_camera1 = $Portal2/MeshInstance3D/SubViewport/CameraOrigin/Camera3D
+@onready var relative_player1 = $Portal2/MeshInstance3D/SubViewport/CameraOrigin/RelativePlayer
+@onready var relative_player2 = $Portal1/MeshInstance3D/SubViewport/CameraOrigin/RelativePlayer
 
 var player_inside_p1 = false
 var player_inside_p2 = false

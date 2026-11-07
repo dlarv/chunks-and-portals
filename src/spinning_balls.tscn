@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://b15mlg3frhthw"]
+
+[ext_resource type="Script" uid="uid://vbc5nukwxpfa" path="res://src/original_demo/Rotate.gd" id="1_axxn7"]
+[ext_resource type="Texture2D" uid="uid://glgflkihetws" path="res://assets/Green/texture_02.png" id="2_tk607"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_omuoo"]
+albedo_texture = ExtResource("2_tk607")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+
+[sub_resource type="SphereMesh" id="4"]
+material = SubResource("StandardMaterial3D_omuoo")
+
+[node name="SpinningBalls" type="Node3D" unique_id=1640611935]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+script = ExtResource("1_axxn7")
+speed = 1.4
+
+[node name="Node3D" type="Node3D" parent="." unique_id=395860564]
+script = ExtResource("1_axxn7")
+speed = 1.2
+
+[node name="Ball" type="MeshInstance3D" parent="Node3D" unique_id=1534860119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("4")
+
+[node name="Spatial2" type="Node3D" parent="." unique_id=1776933750]
+script = ExtResource("1_axxn7")
+speed = 1.6
+
+[node name="Ball2" type="MeshInstance3D" parent="Spatial2" unique_id=805993599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
+mesh = SubResource("4")
+
+[node name="Spatial3" type="Node3D" parent="." unique_id=282084398]
+script = ExtResource("1_axxn7")
+
+[node name="Ball3" type="MeshInstance3D" parent="Spatial3" unique_id=18266586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2)
+mesh = SubResource("4")

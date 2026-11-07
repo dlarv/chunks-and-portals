@@ -1,4 +1,4 @@
-extends Node3D
+extends MeshInstance3D
 class_name PortalViewport
 
 
@@ -18,7 +18,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	camera_origin.transform = transform
+	camera_origin.global_transform = global_transform
+
+	# link.set_viewport_texture(viewport)
 
 
 func _process(delta: float) -> void:
@@ -29,3 +31,10 @@ func _process(delta: float) -> void:
 func get_transform() -> Transform3D:
 	relative_player.global_transform = get_viewport().get_camera_3d().global_transform
 	return relative_player.transform
+
+
+func set_viewport_texture(other_viewport: SubViewport) -> void:
+	var texture := ViewportTexture.new()
+	texture.viewport_path = other_viewport.get_path()
+
+	material_override.set_shader_parameter("camera", texture)

@@ -1,18 +1,16 @@
 [gd_scene format=3 uid="uid://co2n2dvpqpgov"]
 
-[ext_resource type="Texture2D" uid="uid://cq0kkcv6hct31" path="res://assets/Orange/texture_02.png" id="1"]
-[ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2"]
-[ext_resource type="Script" uid="uid://bj7s32lxei5ts" path="res://Portals.gd" id="5"]
-[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/viewport/PortalShader.gdshader" id="6"]
-[ext_resource type="Script" uid="uid://df8xvombrss6i" path="res://Viewport.gd" id="7"]
-[ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://GridMaterial.tres" id="8"]
-[ext_resource type="Texture2D" uid="uid://glgflkihetws" path="res://assets/Green/texture_02.png" id="10"]
-[ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://player.tscn" id="10_u0d3p"]
-[ext_resource type="Script" uid="uid://clk5h41tp1oxq" path="res://Demo.gd" id="11"]
-[ext_resource type="Script" uid="uid://vbc5nukwxpfa" path="res://Rotate.gd" id="12"]
+[ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_omuoo"]
+[ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_cnc3i"]
+[ext_resource type="PackedScene" uid="uid://b15mlg3frhthw" path="res://src/spinning_balls.tscn" id="3_e2b20"]
+[ext_resource type="Script" uid="uid://bj7s32lxei5ts" path="res://src/original_demo/Portals.gd" id="5_lj0sj"]
+[ext_resource type="Texture2D" uid="uid://cq0kkcv6hct31" path="res://assets/Orange/texture_02.png" id="6_uentm"]
+[ext_resource type="Script" uid="uid://df8xvombrss6i" path="res://src/original_demo/Viewport.gd" id="7_17y7p"]
+[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/viewport/PortalShader.gdshader" id="8_1xj54"]
+[ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="9_ghw2j"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
-albedo_texture = ExtResource("2")
+albedo_texture = ExtResource("2_cnc3i")
 uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
 
@@ -20,27 +18,19 @@ uv1_triplanar = true
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.5
 
-[sub_resource type="StandardMaterial3D" id="3"]
-albedo_texture = ExtResource("10")
-uv1_scale = Vector3(0.25, 0.25, 0.25)
-uv1_triplanar = true
-
-[sub_resource type="SphereMesh" id="4"]
-material = SubResource("3")
-
 [sub_resource type="StandardMaterial3D" id="7"]
-albedo_texture = ExtResource("1")
+albedo_texture = ExtResource("6_uentm")
 uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
 
-[sub_resource type="ViewportTexture" id="8"]
-viewport_path = NodePath("Portals/Portal1/SubViewport")
+[sub_resource type="ViewportTexture" id="ViewportTexture_54m65"]
+viewport_path = NodePath("Portals/Portal1/MeshInstance3D/SubViewport")
 
 [sub_resource type="ShaderMaterial" id="9"]
 resource_local_to_scene = true
 render_priority = 0
-shader = ExtResource("6")
-shader_parameter/camera = SubResource("8")
+shader = ExtResource("8_1xj54")
+shader_parameter/viewport_texture = SubResource("ViewportTexture_54m65")
 
 [sub_resource type="BoxMesh" id="10"]
 size = Vector3(4, 4, 0.25)
@@ -48,34 +38,19 @@ size = Vector3(4, 4, 0.25)
 [sub_resource type="BoxShape3D" id="11"]
 size = Vector3(0.5, 4, 4)
 
-[sub_resource type="Shader" id="12"]
-code = "//THIS SHADER MUST BE APPLIED TO A QUAD (MeshInstance3D) WITH A SIZE OF (2, 2)
-//Extra Cull Margin on the quad should be turned up all the way!
+[sub_resource type="ViewportTexture" id="ViewportTexture_eogxw"]
+viewport_path = NodePath("Portals/Portal2/MeshInstance3D/SubViewport")
 
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_opaque;
-
-uniform sampler2D camera;
-
-void fragment() {
-	ALBEDO = texture(camera, SCREEN_UV).rgb;
-}
-"
-
-[sub_resource type="ViewportTexture" id="13"]
-viewport_path = NodePath("Portals/Portal2/SubViewport")
-
-[sub_resource type="ShaderMaterial" id="14"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r3nby"]
 resource_local_to_scene = true
 render_priority = 0
-shader = SubResource("12")
-shader_parameter/camera = SubResource("13")
+shader = ExtResource("8_1xj54")
+shader_parameter/viewport_texture = SubResource("ViewportTexture_eogxw")
 
 [sub_resource type="BoxMesh" id="15"]
 size = Vector3(4, 4, 0.25)
 
 [node name="Demo" type="Node3D" unique_id=2099161222]
-script = ExtResource("11")
 
 [node name="Ground" type="CSGCombiner3D" parent="." unique_id=131192345]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, -8.351514, 0, -1.023258)
@@ -84,15 +59,12 @@ use_collision = true
 [node name="CSGBox3D" type="CSGBox3D" parent="Ground" unique_id=2035946937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -7)
 size = Vector3(20, 1, 10)
-material = ExtResource("8")
+material = ExtResource("1_omuoo")
 
 [node name="CSGBox2" type="CSGBox3D" parent="Ground" unique_id=251415808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 7)
 size = Vector3(20, 1, 10)
 material = SubResource("1")
-
-[node name="Spawn" type="Marker3D" parent="." unique_id=971781332]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, 7)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=558993291]
 environment = SubResource("2")
@@ -101,37 +73,12 @@ environment = SubResource("2")
 transform = Transform3D(0.965926, 0.12941, 0.224144, -0.258819, 0.482963, 0.836516, 0, -0.866025, 0.5, 0, 0, 0)
 light_energy = 0.5
 
-[node name="Node3D" type="Node3D" parent="." unique_id=2131269546]
+[node name="SpinningBalls" parent="." unique_id=1640611935 instance=ExtResource("3_e2b20")]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, -1.296885, 3, -11.988302)
-script = ExtResource("12")
-speed = 1.4
-
-[node name="Node3D" type="Node3D" parent="Node3D" unique_id=1516511654]
-script = ExtResource("12")
-speed = 1.2
-
-[node name="Ball" type="MeshInstance3D" parent="Node3D/Node3D" unique_id=620115410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
-mesh = SubResource("4")
-
-[node name="Spatial2" type="Node3D" parent="Node3D" unique_id=1620358146]
-script = ExtResource("12")
-speed = 1.6
-
-[node name="Ball2" type="MeshInstance3D" parent="Node3D/Spatial2" unique_id=1536529094]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
-mesh = SubResource("4")
-
-[node name="Spatial3" type="Node3D" parent="Node3D" unique_id=670102433]
-script = ExtResource("12")
-
-[node name="Ball3" type="MeshInstance3D" parent="Node3D/Spatial3" unique_id=490738263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2)
-mesh = SubResource("4")
 
 [node name="Portals" type="Node3D" parent="." unique_id=827693778]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, -10, 0, -7.809)
-script = ExtResource("5")
+script = ExtResource("5_lj0sj")
 
 [node name="Portal2" type="CSGCombiner3D" parent="Portals" unique_id=1376380202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
@@ -150,20 +97,6 @@ size = Vector3(0.5, 4, 0.5)
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 4, 0)
 size = Vector3(0.5, 4, 0.5)
 
-[node name="SubViewport" type="SubViewport" parent="Portals/Portal2" unique_id=2052599737]
-size = Vector2i(500, 500)
-script = ExtResource("7")
-
-[node name="CameraOrigin" type="Node3D" parent="Portals/Portal2/SubViewport" unique_id=389040623]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10, 2, 7)
-
-[node name="Camera3D" type="Camera3D" parent="Portals/Portal2/SubViewport/CameraOrigin" unique_id=1793759606]
-cull_mask = 1048571
-near = 0.01
-
-[node name="RelativePlayer" type="Marker3D" parent="Portals/Portal2/SubViewport/CameraOrigin" unique_id=1808826648]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7, -2, 3.0598e-07)
-
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Portals/Portal2" unique_id=647412887]
 transform = Transform3D(2.98023e-08, 0, 1, 0, 1, 0, -1, 0, 2.98023e-08, 0, 2, 0)
 layers = 4
@@ -171,6 +104,20 @@ material_override = SubResource("9")
 cast_shadow = 0
 extra_cull_margin = 16384.0
 mesh = SubResource("10")
+
+[node name="SubViewport" type="SubViewport" parent="Portals/Portal2/MeshInstance3D" unique_id=2052599737]
+size = Vector2i(500, 500)
+script = ExtResource("7_17y7p")
+
+[node name="CameraOrigin" type="Node3D" parent="Portals/Portal2/MeshInstance3D/SubViewport" unique_id=389040623]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10, 2, 7)
+
+[node name="Camera3D" type="Camera3D" parent="Portals/Portal2/MeshInstance3D/SubViewport/CameraOrigin" unique_id=1793759606]
+cull_mask = 1048571
+near = 0.01
+
+[node name="RelativePlayer" type="Marker3D" parent="Portals/Portal2/MeshInstance3D/SubViewport/CameraOrigin" unique_id=1808826648]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7, -2, 3.0598e-07)
 
 [node name="AreaPortal2" type="Area3D" parent="Portals/Portal2" unique_id=639106362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -194,25 +141,25 @@ size = Vector3(0.5, 4, 0.5)
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 4, 0)
 size = Vector3(0.5, 4, 0.5)
 
-[node name="SubViewport" type="SubViewport" parent="Portals/Portal1" unique_id=584202835]
-size = Vector2i(500, 500)
-script = ExtResource("7")
-
-[node name="CameraOrigin" type="Node3D" parent="Portals/Portal1/SubViewport" unique_id=1694382718]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10, 2, -7)
-
-[node name="Camera3D" type="Camera3D" parent="Portals/Portal1/SubViewport/CameraOrigin" unique_id=1914994265]
-cull_mask = 1048573
-
-[node name="RelativePlayer" type="Marker3D" parent="Portals/Portal1/SubViewport/CameraOrigin" unique_id=1496739856]
-
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Portals/Portal1" unique_id=1421322660]
 transform = Transform3D(2.98023e-08, 0, 1, 0, 1, 0, -1, 0, 2.98023e-08, 0, 2, 0)
 layers = 2
-material_override = SubResource("14")
+material_override = SubResource("ShaderMaterial_r3nby")
 cast_shadow = 0
 extra_cull_margin = 16384.0
 mesh = SubResource("15")
+
+[node name="SubViewport" type="SubViewport" parent="Portals/Portal1/MeshInstance3D" unique_id=584202835]
+size = Vector2i(500, 500)
+script = ExtResource("7_17y7p")
+
+[node name="CameraOrigin" type="Node3D" parent="Portals/Portal1/MeshInstance3D/SubViewport" unique_id=1694382718]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10, 2, -7)
+
+[node name="Camera3D" type="Camera3D" parent="Portals/Portal1/MeshInstance3D/SubViewport/CameraOrigin" unique_id=1914994265]
+cull_mask = 1048573
+
+[node name="RelativePlayer" type="Marker3D" parent="Portals/Portal1/MeshInstance3D/SubViewport/CameraOrigin" unique_id=1496739856]
 
 [node name="AreaPortal1" type="Area3D" parent="Portals/Portal1" unique_id=1348064920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -220,8 +167,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Portals/Portal1/AreaPortal1" unique_id=1877061058]
 shape = SubResource("11")
 
-[node name="Player" parent="." unique_id=1398647459 instance=ExtResource("10_u0d3p")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.387922, -0.5, 6.8609567)
+[node name="Player" parent="." unique_id=1398647459 instance=ExtResource("9_ghw2j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.387922, -0.5, 6.8609567)
 angular_damp = 5.0
 jump_height = 5.0
 
