@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://bs2wgvxp46hc6"]
+
+[ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_884kg"]
+[ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_d4o4o"]
+[ext_resource type="PackedScene" uid="uid://b16wcdgkn6fyo" path="res://addons/chunks_and_portals/viewport/portal_viewport.tscn" id="6_gxmxl"]
+[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/viewport/PortalShader.gdshader" id="6_kem5a"]
+[ext_resource type="PackedScene" uid="uid://b15mlg3frhthw" path="res://src/spinning_balls.tscn" id="8_n4w22"]
+[ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="9_5g7v7"]
+[ext_resource type="PackedScene" uid="uid://b3kvbk7acjh3k" path="res://src/portals/portal_frame.tscn" id="9_884kg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i1g04"]
+albedo_texture = ExtResource("2_d4o4o")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+
+[sub_resource type="Environment" id="Environment_y4qkf"]
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_n4w22"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_kem5a")
+
+[sub_resource type="BoxMesh" id="BoxMesh_884kg"]
+resource_local_to_scene = true
+size = Vector3(0.25, 4, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gdsc3"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_kem5a")
+
+[sub_resource type="BoxMesh" id="BoxMesh_svejp"]
+resource_local_to_scene = true
+size = Vector3(0.25, 4, 4)
+
+[node name="Demo" type="Node3D" unique_id=1652262127]
+
+[node name="Ground" type="CSGCombiner3D" parent="." unique_id=1433826252]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, -8.351514, 0, -1.023258)
+use_collision = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Ground" unique_id=703425686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -7)
+size = Vector3(20, 1, 10)
+material = ExtResource("1_884kg")
+
+[node name="CSGBox2" type="CSGBox3D" parent="Ground" unique_id=333295679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 7)
+size = Vector3(20, 1, 10)
+material = SubResource("StandardMaterial3D_i1g04")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=531120789]
+environment = SubResource("Environment_y4qkf")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=202229855]
+transform = Transform3D(0.965926, 0.12941, 0.224144, -0.258819, 0.482963, 0.836516, 0, -0.866025, 0.5, 0, 0, 0)
+light_energy = 0.5
+
+[node name="Player" parent="." unique_id=1398647459 instance=ExtResource("9_5g7v7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.387922, -0.5, 6.8609567)
+angular_damp = 5.0
+jump_height = 5.0
+
+[node name="SpinningBalls" parent="." unique_id=1640611935 instance=ExtResource("8_n4w22")]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, -1.296885, 3, -11.988302)
+
+[node name="Portal" parent="." unique_id=1602333019 instance=ExtResource("9_884kg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.915, -0.5, 6.22)
+
+[node name="PortalViewport" parent="Portal" unique_id=2081422681 node_paths=PackedStringArray("link") instance=ExtResource("6_gxmxl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+material_override = SubResource("ShaderMaterial_n4w22")
+mesh = SubResource("BoxMesh_884kg")
+link = NodePath("../../Portal2/PortalViewport")
+
+[node name="Portal2" parent="." unique_id=1580150009 instance=ExtResource("9_884kg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.915, -0.5, -7.94918)
+
+[node name="PortalViewport" parent="Portal2" unique_id=663565782 node_paths=PackedStringArray("link") instance=ExtResource("6_gxmxl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+material_override = SubResource("ShaderMaterial_gdsc3")
+mesh = SubResource("BoxMesh_svejp")
+link = NodePath("../../Portal/PortalViewport")
+
+[editable path="Portal/PortalViewport"]
+[editable path="Portal2/PortalViewport"]

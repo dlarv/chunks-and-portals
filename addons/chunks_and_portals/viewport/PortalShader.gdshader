@@ -4,8 +4,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
 
-uniform sampler2D camera;
+uniform sampler2D viewport_texture;
 
 void fragment() {
-	ALBEDO = texture(camera, SCREEN_UV).rgb;
+	ALBEDO = texture(viewport_texture, SCREEN_UV).rgb;
 }
