@@ -38,5 +38,5 @@ camera_left_action = "cam_left"
 camera_right_action = "cam_right"
 camera_up_action = "cam_up"
 camera_down_action = "cam_down"
-camera_pan_speed = Vector2(50, 30)
+camera_pan_speed = Vector2(80, 30)
 metadata/_custom_type_script = "uid://qk65wqodt4sh"
