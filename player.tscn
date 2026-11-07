@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://d4np1lepbxahe"]
+
+[ext_resource type="Script" uid="uid://275scp4h71ib" path="res://addons/character_controller/controllers/standard_rb_controller.gd" id="1_onrkg"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0bhed"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_m0rpm"]
+
+[node name="Player" type="RigidBody3D" unique_id=1398647459]
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+can_sleep = false
+contact_monitor = true
+max_contacts_reported = 100
+script = ExtResource("1_onrkg")
+metadata/_custom_type_script = "uid://275scp4h71ib"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=532565105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_0bhed")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=791566180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_m0rpm")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1965371869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6158555, 0)
+current = true

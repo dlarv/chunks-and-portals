@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://unkt4xb65aof"]
+
+[sub_resource type="CompressedTexture2D" id="1"]
+
+[resource]
+albedo_texture = SubResource("1")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
