@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://7i27x8623pm7"]
+
+[ext_resource type="Script" uid="uid://bjsp80mugdu6f" path="res://addons/chunks_and_portals/displacer/portal_displacer.gd" id="1_psw4j"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_psw4j"]
+size = Vector3(0.25, 4, 4)
+
+[node name="PortalDisplacer" type="Area3D" unique_id=1821488801]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_psw4j")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=979907119]
+shape = SubResource("BoxShape3D_psw4j")
