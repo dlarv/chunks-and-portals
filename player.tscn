@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d4np1lepbxahe"]
 
 [ext_resource type="Script" uid="uid://275scp4h71ib" path="res://addons/character_controller/controllers/standard_rb_controller.gd" id="1_onrkg"]
+[ext_resource type="Script" uid="uid://qk65wqodt4sh" path="res://addons/character_controller/extra_modules/orbital_camera_controller.gd" id="2_onrkg"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0bhed"]
 
@@ -8,12 +9,16 @@
 
 [node name="Player" type="RigidBody3D" unique_id=1398647459]
 axis_lock_angular_x = true
-axis_lock_angular_y = true
 axis_lock_angular_z = true
 can_sleep = false
 contact_monitor = true
 max_contacts_reported = 100
 script = ExtResource("1_onrkg")
+move_left_action = "move_left"
+move_right_action = "move_right"
+move_up_action = "move_up"
+move_down_action = "move_down"
+ignore_rotation = false
 metadata/_custom_type_script = "uid://275scp4h71ib"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=532565105]
@@ -24,6 +29,14 @@ shape = SubResource("CapsuleShape3D_0bhed")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_m0rpm")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1965371869]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6158555, 0)
-current = true
+[node name="OrbitalCameraController" type="Camera3D" parent="." unique_id=1390279643 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0, 3, 5)
+script = ExtResource("2_onrkg")
+target = NodePath("..")
+free_cam_enabled = true
+camera_left_action = "cam_left"
+camera_right_action = "cam_right"
+camera_up_action = "cam_up"
+camera_down_action = "cam_down"
+camera_pan_speed = Vector2(50, 30)
+metadata/_custom_type_script = "uid://qk65wqodt4sh"
