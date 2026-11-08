@@ -59,7 +59,6 @@ func _process(delta: float) -> void:
 
 	var a :=get_parent().get_viewport().get_camera_3d().global_position 
 	var b :=camera.global_position
-	print("Diff: %.2f" % a.distance_to(b))
 
 
 func get_relative_transform() -> Transform3D:
