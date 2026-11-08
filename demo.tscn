@@ -2,7 +2,7 @@
 
 [ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_884kg"]
 [ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_d4o4o"]
-[ext_resource type="Script" uid="uid://d1pcl0jv7fbgb" path="res://addons/chunks_and_portals/viewport/portal_viewport.gd" id="6_kem5a"]
+[ext_resource type="Script" uid="uid://d1pcl0jv7fbgb" path="res://addons/chunks_and_portals/portals/viewport/portal_viewport.gd" id="6_kem5a"]
 [ext_resource type="PackedScene" uid="uid://7i27x8623pm7" path="res://src/portals/portal_displacer.tscn" id="7_gxmxl"]
 [ext_resource type="PackedScene" uid="uid://b15mlg3frhthw" path="res://src/spinning_balls.tscn" id="8_n4w22"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="9_5g7v7"]
@@ -63,7 +63,7 @@ metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 link = NodePath("../../Portal2/PortalDisplacer")
 
 [node name="Portal2" parent="." unique_id=1580150009 instance=ExtResource("9_884kg")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.99, -0.5, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.99, -0.5, 0)
 
 [node name="PortalViewport" type="Node3D" parent="Portal2" unique_id=1289506466 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

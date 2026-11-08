@@ -57,6 +57,10 @@ func _process(delta: float) -> void:
 	viewport.size = get_parent().get_viewport().size
 	camera.transform = link.get_relative_transform()
 
+	var a :=get_parent().get_viewport().get_camera_3d().global_position 
+	var b :=camera.global_position
+	print("Diff: %.2f" % a.distance_to(b))
+
 
 func get_relative_transform() -> Transform3D:
 	relative_player.global_transform = get_viewport().get_camera_3d().global_transform

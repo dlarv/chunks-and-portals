@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://bech1jwwbgeoy"]
 
-[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/viewport/PortalShader.gdshader" id="1_ytqjh"]
+[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/portals/viewport/PortalShader.gdshader" id="1_ytqjh"]
 
 [resource]
 resource_local_to_scene = true

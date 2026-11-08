@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://7bi0oqobcgx8"]
+
+[ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="1_hucu5"]
+
+[node name="Portal" type="Node3D" unique_id=29975895]
+script = ExtResource("1_hucu5")
+metadata/_custom_type_script = "uid://cloey3ejfoacx"

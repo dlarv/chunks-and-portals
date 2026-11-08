@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bj7s32lxei5ts" path="res://src/original_demo/Portals.gd" id="5_lj0sj"]
 [ext_resource type="Texture2D" uid="uid://cq0kkcv6hct31" path="res://assets/Orange/texture_02.png" id="6_uentm"]
 [ext_resource type="Script" uid="uid://df8xvombrss6i" path="res://src/original_demo/Viewport.gd" id="7_17y7p"]
-[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/viewport/PortalShader.gdshader" id="8_1xj54"]
+[ext_resource type="Shader" uid="uid://cikggkx8l0ibh" path="res://addons/chunks_and_portals/portals/viewport/PortalShader.gdshader" id="8_1xj54"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="9_ghw2j"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
