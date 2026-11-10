@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://d0s4pshmymsdu"]
+
+[ext_resource type="Script" uid="uid://c2kcf04fh1wvr" path="res://addons/chunks_and_portals/editor/toolbar.gd" id="1_deuy0"]
+
+[node name="HBoxContainer" type="HBoxContainer" unique_id=362706341]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_deuy0")
+
+[node name="ShowLinkCheckBox" type="CheckBox" parent="." unique_id=1757376342]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If true, show line connecting linked portals together"
+text = "Show Link"
+
+[node name="EditBothLinked" type="CheckBox" parent="." unique_id=1653758997]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If true, editing the size of one portal will also edit its link."
+text = "Edit Linked"

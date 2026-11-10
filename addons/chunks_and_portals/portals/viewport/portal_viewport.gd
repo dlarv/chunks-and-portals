@@ -4,7 +4,7 @@ class_name PortalViewport
 
 const PortalMaterial := preload("uid://bech1jwwbgeoy")
 
-@export var link: PortalViewport
+@export var link: PortalViewport: set = set_link
 @export var size: Vector3: set = set_mesh_size
 
 var viewport: SubViewport
@@ -16,7 +16,10 @@ var mesh_instance: MeshInstance3D
 var _viewport_texture: ShaderMaterial
 
 
-func _init() -> void:
+func _init(vp:PortalViewport=null) -> void:
+	if vp != null:
+		link = vp
+
 	_viewport_texture = PortalMaterial.duplicate()
 
 	mesh_instance = MeshInstance3D.new()
@@ -49,16 +52,15 @@ func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	camera_origin.global_transform = global_transform
 
-	link.set_viewport_texture(viewport.get_texture())
+	if link != null:
+		link.set_viewport_texture(viewport.get_texture())
 
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
+	elif link == null: return
 	viewport.size = get_parent().get_viewport().size
 	camera.transform = link.get_relative_transform()
-
-	var a :=get_parent().get_viewport().get_camera_3d().global_position 
-	var b :=camera.global_position
 
 
 func get_relative_transform() -> Transform3D:
@@ -73,3 +75,9 @@ func set_viewport_texture(texture: ViewportTexture) -> void:
 func set_mesh_size(s: Vector3) -> void:
 	size = s
 	mesh_instance.mesh.size = size
+
+
+func set_link(l: PortalViewport) -> void:
+	link = l
+	if link != null:
+		link.set_viewport_texture(viewport.get_texture())

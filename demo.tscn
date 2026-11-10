@@ -2,8 +2,9 @@
 
 [ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_884kg"]
 [ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_d4o4o"]
-[ext_resource type="Script" uid="uid://d1pcl0jv7fbgb" path="res://addons/chunks_and_portals/portals/viewport/portal_viewport.gd" id="6_kem5a"]
-[ext_resource type="PackedScene" uid="uid://7i27x8623pm7" path="res://src/portals/portal_displacer.tscn" id="7_gxmxl"]
+[ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="6_n4w22"]
+[ext_resource type="Script" uid="uid://d1pcl0jv7fbgb" path="res://addons/chunks_and_portals/portals/viewport/portal_viewport.gd" id="7_n4w22"]
+[ext_resource type="Script" uid="uid://bjsp80mugdu6f" path="res://addons/chunks_and_portals/portals/portal_displacer.gd" id="8_884kg"]
 [ext_resource type="PackedScene" uid="uid://b15mlg3frhthw" path="res://src/spinning_balls.tscn" id="8_n4w22"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="9_5g7v7"]
 [ext_resource type="PackedScene" uid="uid://b3kvbk7acjh3k" path="res://src/portals/portal_frame.tscn" id="9_884kg"]
@@ -16,6 +17,12 @@ uv1_triplanar = true
 [sub_resource type="Environment" id="Environment_y4qkf"]
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n4w22"]
+size = Vector3(0.25, 4, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d4o4o"]
+size = Vector3(0.25, 4, 4)
 
 [node name="Demo" type="Node3D" unique_id=1652262127]
 
@@ -52,25 +59,34 @@ transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4
 [node name="Portal" parent="." unique_id=1602333019 instance=ExtResource("9_884kg")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.159, -0.5, 0)
 
-[node name="PortalViewport" type="Node3D" parent="Portal" unique_id=638764625 node_paths=PackedStringArray("link")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-script = ExtResource("6_kem5a")
-link = NodePath("../../Portal2/PortalViewport")
+[node name="BlackPortal" type="Node3D" parent="Portal" unique_id=653476270 node_paths=PackedStringArray("link")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal2/PinkPortal")
 size = Vector3(0.25, 4, 4)
-metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
-
-[node name="PortalDisplacer" parent="Portal" unique_id=1821488801 node_paths=PackedStringArray("link") instance=ExtResource("7_gxmxl")]
-link = NodePath("../../Portal2/PortalDisplacer")
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal2" parent="." unique_id=1580150009 instance=ExtResource("9_884kg")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.99, -0.5, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1, -0.5, 0)
 
-[node name="PortalViewport" type="Node3D" parent="Portal2" unique_id=1289506466 node_paths=PackedStringArray("link")]
+[node name="PinkPortal" type="Node3D" parent="Portal2" unique_id=779355954 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-script = ExtResource("6_kem5a")
-link = NodePath("../../Portal/PortalViewport")
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal/BlackPortal")
+size = Vector3(0.25, 4, 4)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706]
+script = ExtResource("7_n4w22")
 size = Vector3(0.25, 4, 4)
 metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 
-[node name="PortalDisplacer" parent="Portal2" unique_id=627361359 node_paths=PackedStringArray("link") instance=ExtResource("7_gxmxl")]
-link = NodePath("../../Portal/PortalDisplacer")
+[node name="PortalDisplacer" type="Area3D" parent="Portal2/PinkPortal" unique_id=1000436706]
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("8_884kg")
+shape = SubResource("BoxShape3D_n4w22")
+metadata/_custom_type_script = "uid://bjsp80mugdu6f"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Portal2/PinkPortal/PortalDisplacer" unique_id=59789586]
+shape = SubResource("BoxShape3D_d4o4o")
