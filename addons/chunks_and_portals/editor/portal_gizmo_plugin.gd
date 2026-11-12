@@ -30,3 +30,6 @@ func _create_gizmo(node):
 	return null
 
 
+func _get_priority() -> int:
+	return -1
+
