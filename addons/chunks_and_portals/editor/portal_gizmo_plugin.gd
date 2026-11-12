@@ -9,7 +9,7 @@ const PortalGizmo := preload("uid://cdub7paaq7tol")
 var selected_gizmos := []
 
 func _init():
-	create_material("twoway", Color(1, 0, 0))
+	create_material("twoway", Color(1, 1, 0))
 	create_material("oneway", Color(1, .5, 0))
 	create_material("outline", Color(0, 1, 1))
 	create_handle_material("handles")

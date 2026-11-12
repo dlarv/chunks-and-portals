@@ -35,9 +35,9 @@ func _on_selection_changed() -> void:
 			continue
 		show()
 		gizmos.append_array(node.get_gizmos())
-		if node.link != null:
+		if node.link:
 			gizmos.append_array(node.link.get_gizmos())
-	
+
 
 func _on_timer_timeout() -> void:
 	for gizmo in gizmos:

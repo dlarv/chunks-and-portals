@@ -10,19 +10,20 @@ func _redraw() -> void:
 	var portal_1: Portal = get_node_3d()
 	var portal_2: Portal = portal_1.link
 
-	_draw_line_to_link(portal_1, portal_2)
+	_draw_line_to_link(portal_1)
 	_draw_edit_box(portal_1)
 	
 
-func _draw_line_to_link(portal_1: Portal, portal_2: Portal) -> void:
-	if portal_2 == null: return
+func _draw_line_to_link(portal: Portal) -> void:
 	var lines := PackedVector3Array()
-	var end := portal_1.global_transform.inverse() * portal_2.global_position
+	var end := portal.global_transform.inverse() * portal.get_exit_position()
 
 	lines.push_back(Vector3.ZERO)
 	lines.push_back(end)
 
-	add_lines(lines, get_plugin().get_material("twoway", self), true)
+	var mat = get_plugin().get_material("twoway" if portal.is_two_way() else "oneway", self) 
+
+	add_lines(lines, mat, true)
 
 
 func _draw_edit_box(portal: Portal) -> void:
