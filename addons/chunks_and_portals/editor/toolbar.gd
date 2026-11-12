@@ -31,9 +31,12 @@ func _on_selection_changed() -> void:
 
 	hide()
 	for node in nodes:
-		if node is Portal:
-			show()
-			gizmos.append_array(node.get_gizmos())
+		if not node is Portal:
+			continue
+		show()
+		gizmos.append_array(node.get_gizmos())
+		if node.link != null:
+			gizmos.append_array(node.link.get_gizmos())
 	
 
 func _on_timer_timeout() -> void:
