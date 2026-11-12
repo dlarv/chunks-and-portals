@@ -7,7 +7,10 @@ class_name Portal
 @export var size: Vector3
 
 @export var use_viewport := true
-@export var use_displacer := true
+@export_group("Displacer")
+@export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
+@export var exit_override: Marker3D
+@export_flags_3d_physics var displacer_mask_layers := 2
 
 var viewport: PortalViewport
 var displacer: PortalDisplacer
@@ -18,17 +21,19 @@ var _searched_for_components := false
 
 func _enter_tree() -> void:
 	if Engine.is_editor_hint(): return
-	if was_initialized or link == null: return
+	if was_initialized: return
 
-	if use_viewport or link.use_viewport:
+	if link and (use_viewport or link.use_viewport):
 		init_viewport()
 		link.init_viewport()
-	if use_displacer or link.use_displacer:
+	if use_displacer or (link and link.use_displacer):
 		init_displacer()
-		link.init_displacer()
+		if link != null:
+			link.init_displacer()
 
 	was_initialized = true
-	link.was_initialized = true
+	if link:
+		link.was_initialized = true
 
 
 func init_viewport() -> void:
@@ -39,7 +44,11 @@ func init_viewport() -> void:
 
 func init_displacer() -> void:
 	displacer = get_portal_displacer()
-	displacer.link = link.get_portal_displacer()
+
+	if link != null:
+		displacer.link = link.get_portal_displacer()
+	elif exit_override != null:
+		displacer.exit_override = exit_override
 
 	var shape := BoxShape3D.new()
 	shape.size = size
@@ -71,6 +80,7 @@ func get_portal_displacer() -> PortalDisplacer:
 			return displacer
 	
 	displacer = PortalDisplacer.new()
+	displacer.collision_mask = displacer_mask_layers
 	add_child(displacer)
 
 	return displacer

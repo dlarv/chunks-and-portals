@@ -21,16 +21,32 @@ func _init():
 	collider.shape = shape
 
 
+func _ready() -> void:
+	if link == null and exit_override == null:
+		monitoring = false
+	add_child(collider)
+
+
 func _on_body_entered(body: Node3D) -> void:
-	if not link or disabled: return
-	link.disabled = true
+	if disabled: return
+	if link: 
+		link.disabled = true
+	var other_side := get_exit_position()
 
 	# Move object to other side while preserving relative offset
 	var offset := body.global_position - global_position
-	body.global_position = link.global_position + offset
+	body.global_position = other_side + offset
 
 
 func _on_body_exited(body: Node3D) -> void:
-	link.disabled = false
+	if link:
+		link.disabled = false
 
 
+func get_exit_position() -> Vector3:
+	if link:
+		return link.global_position
+	elif exit_override:
+		return exit_override.global_position
+	else:
+		return Vector3.ZERO
