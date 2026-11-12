@@ -2,6 +2,8 @@
 
 [ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_884kg"]
 [ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_d4o4o"]
+[ext_resource type="Texture2D" uid="uid://cmcr11jp26lmf" path="res://assets/Purple/texture_01.png" id="3_884kg"]
+[ext_resource type="Texture2D" uid="uid://dcbpont4o4v42" path="res://assets/Red/texture_01.png" id="4_d4o4o"]
 [ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="6_n4w22"]
 [ext_resource type="Script" uid="uid://d1pcl0jv7fbgb" path="res://addons/chunks_and_portals/portals/viewport/portal_viewport.gd" id="7_n4w22"]
 [ext_resource type="Script" uid="uid://bjsp80mugdu6f" path="res://addons/chunks_and_portals/portals/portal_displacer.gd" id="8_884kg"]
@@ -13,6 +15,12 @@
 albedo_texture = ExtResource("2_d4o4o")
 uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d4o4o"]
+albedo_texture = ExtResource("3_884kg")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gdsc3"]
+albedo_texture = ExtResource("4_d4o4o")
 
 [sub_resource type="Environment" id="Environment_y4qkf"]
 ambient_light_color = Color(1, 1, 1, 1)
@@ -46,9 +54,19 @@ size = Vector3(20, 1, 10)
 material = SubResource("StandardMaterial3D_i1g04")
 
 [node name="CSGBox4" type="CSGBox3D" parent="Ground" unique_id=2019658280]
-transform = Transform3D(1, 0, -4.7961635e-13, 0, 1, 0, 4.7961635e-13, 0, 1, 7.9006343, -1, 30.181753)
+transform = Transform3D(1, 0, -4.8316906e-13, 0, 1, 0, 4.8316906e-13, 0, 1, 7.900635, -1, 30.181753)
 size = Vector3(4.1987305, 1, 4.6660156)
 material = SubResource("StandardMaterial3D_i1g04")
+
+[node name="CSGBox5" type="CSGBox3D" parent="Ground" unique_id=1014237295]
+transform = Transform3D(1, 0, -2.1316282e-14, 0, 1, 0, 2.1316282e-14, 0, 1, -22.778677, -1, 7.0100513)
+size = Vector3(20, 1, 10)
+material = SubResource("StandardMaterial3D_d4o4o")
+
+[node name="CSGBox6" type="CSGBox3D" parent="Ground" unique_id=931786857]
+transform = Transform3D(1, 0, -2.4868996e-14, 0, 1, 0, 2.4868996e-14, 0, 1, -22.778679, -1, 20.05239)
+size = Vector3(20, 1, 10)
+material = SubResource("StandardMaterial3D_gdsc3")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=531120789]
 environment = SubResource("Environment_y4qkf")
@@ -84,7 +102,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal/BlackPortal")
 size = Vector3(0.25, 4, 4)
-displacer_mask_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706]
@@ -115,3 +132,43 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Marker3D" type="Marker3D" parent="Portal3" unique_id=1888370575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.813, 2, 11.616)
+
+[node name="Portal4" parent="." unique_id=716471309 instance=ExtResource("9_884kg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.159, -0.5, 18.424528)
+
+[node name="PurplePortal1" type="Node3D" parent="Portal4" unique_id=1387083381 node_paths=PackedStringArray("link")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal5/RedPortal")
+size = Vector3(0.25, 4, 4)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal5" parent="." unique_id=91380424 instance=ExtResource("9_884kg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.608248, -0.5, 18.424528)
+
+[node name="RedPortal" type="Node3D" parent="Portal5" unique_id=243465136 node_paths=PackedStringArray("link")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal6/RedPortal")
+size = Vector3(0.25, 4, 4)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal7" parent="." unique_id=310756678 instance=ExtResource("9_884kg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.159, -0.5, 29.112814)
+
+[node name="PurplePortal1" type="Node3D" parent="Portal7" unique_id=1190068113 node_paths=PackedStringArray("link")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal4/PurplePortal1")
+size = Vector3(0.25, 4, 4)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal6" parent="." unique_id=452488152 instance=ExtResource("9_884kg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.608248, -0.5, 28.526949)
+
+[node name="RedPortal" type="Node3D" parent="Portal6" unique_id=1479604489 node_paths=PackedStringArray("link")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_n4w22")
+link = NodePath("../../Portal7/PurplePortal1")
+size = Vector3(0.25, 4, 4)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
