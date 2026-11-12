@@ -98,3 +98,16 @@ func _find_components() -> void:
 				print("Found PortalDisplacer")
 
 	_searched_for_components = true
+
+
+func get_exit_position() -> Vector3:
+	if link:
+		return link.global_position
+	elif exit_override:
+		return exit_override.global_position
+	else:
+		return Vector3.ZERO
+
+
+func is_two_way() -> bool:
+	return link and link.link == self

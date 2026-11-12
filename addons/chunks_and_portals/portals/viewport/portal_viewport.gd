@@ -53,14 +53,14 @@ func _ready() -> void:
 	camera_origin.global_transform = global_transform
 
 	if link != null:
-		link.set_viewport_texture(viewport.get_texture())
+		set_viewport_texture(link.viewport.get_texture())
 
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	elif link == null: return
 	viewport.size = get_parent().get_viewport().size
-	camera.transform = link.get_relative_transform()
+	link.camera.transform = get_relative_transform()
 
 
 func get_relative_transform() -> Transform3D:
@@ -80,4 +80,4 @@ func set_mesh_size(s: Vector3) -> void:
 func set_link(l: PortalViewport) -> void:
 	link = l
 	if link != null:
-		link.set_viewport_texture(viewport.get_texture())
+		set_viewport_texture(link.viewport.get_texture())
