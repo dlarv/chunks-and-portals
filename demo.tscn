@@ -88,7 +88,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal2/PinkPortal")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal2" parent="." unique_id=1580150009 instance=ExtResource("9_884kg")]
@@ -99,7 +98,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal/BlackPortal")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706]
@@ -125,7 +123,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 size = Vector3(0.25, 4, 4)
 use_viewport = false
-viewport_render_layers = null
 exit_override = NodePath("../Marker3D")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -140,7 +137,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal5/RedPortal")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal5" parent="." unique_id=91380424 instance=ExtResource("9_884kg")]
@@ -151,7 +147,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal6/RedPortal")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal7" parent="." unique_id=310756678 instance=ExtResource("9_884kg")]
@@ -162,7 +157,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal4/PurplePortal1")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal6" parent="." unique_id=452488152 instance=ExtResource("9_884kg")]
@@ -173,7 +167,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal7/PurplePortal1")
 size = Vector3(0.25, 4, 4)
-viewport_render_layers = null
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Chunk" parent="." unique_id=345162937 instance=ExtResource("11_gdsc3")]

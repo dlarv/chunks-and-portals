@@ -8,6 +8,9 @@ albedo_texture = ExtResource("2_te4lo")
 uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_te4lo"]
+albedo_color = Color(0, 0, 1, 1)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_te4lo"]
 size = Vector3(21, 10, 11)
 
@@ -21,6 +24,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 use_collision = true
 size = Vector3(20, 1, 10)
 material = SubResource("StandardMaterial3D_bgcmp")
+
+[node name="CSGBox3" type="CSGBox3D" parent="." unique_id=607446543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0035534, 0, 0)
+material = SubResource("StandardMaterial3D_te4lo")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1715111638]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0072808266, 2.9598262, 0)

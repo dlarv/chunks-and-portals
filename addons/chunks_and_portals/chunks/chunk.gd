@@ -4,84 +4,93 @@ signal loaded
 signal unloaded
 
 
+## If true, chunk will handle its logic independently from any ChunkManagers
+@export var ignore_chunk_manager := false
 @export var disable_on_unload := true
 @export var hide_on_unload := true
-@export var blacklist: Array[Node]
-@export var volatiles: Array[Node3D]
+@export var ignored_objects: Array[Node]
+@export var managed_objects: Array[Node]
+## Node3Ds whose transforms should be reset when chunk is unloaded
+@export var volatile_objects: Array[Node3D]
+## Objects who can leave the chunk boundaries and should be managed by a different chunk when they do
+@export var transient_objects: Array[Node3D]
 
-## In editor, this should only really be used to whitelist CollisionShape3Ds that should be unloaded
-@export var whitelist: Array[Node]
+var loader: Node3D
 
-var _volatiles: Dictionary[Node3D, Transform3D] = {}
-var _thread: Thread
-
+var _volatile_transforms: Array[Transform3D]
 
 func _ready() -> void:
-	_thread = Thread.new()
+	if Engine.is_editor_hint(): return
+
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 	var children := get_children()
 
-	for child in whitelist:
-		var idx := child.get_index()
-		if children[idx] == child:
-			children[idx] = null
-		# Remove non-children objects from whitelist
-		# These should be part of graylist (not yet implemented)
-		elif child.get_parent() != self:
-			whitelist.remove_at(whitelist.find(child))
-
-
-	for child in blacklist:
-		var idx := child.get_index()
-		if children[idx] == child:
+	# Remove all non-managed objects and managed objects that shouldn't be reparented
+	for obj: Node in ignored_objects + transient_objects + managed_objects:
+		var idx := obj.get_index()
+		if children[idx] == obj:
 			children[idx] = null
 
-	# Append remaining children to whitelist
+	# Reparent managed children
+	loader = Node3D.new()
+	add_child(loader)
 	for child in children:
-		if child == null or child is CollisionShape3D:
-			continue
-		whitelist.append(child)
+		if child == null: continue
+		elif child is CollisionShape3D: continue
+		child.reparent(loader)
+
+	# Save volatile initial transforms
+	_volatile_transforms = []
+	for obj in volatile_objects:
+		_volatile_transforms.append(obj.global_transform)
 	
-	_volatiles = {}
-	for volatile in volatiles:
-		_volatiles[volatile] = volatile.global_transform
-	
-	# Force unload chunk
-	_on_body_exited(null)
+	unload_chunk()
 
 
-func load() -> void:
-	for child in whitelist:
+func load_chunk() -> void:
+	if disable_on_unload:
+		loader.process_mode = Node.PROCESS_MODE_INHERIT
+	if hide_on_unload:
+		loader.show()
+
+	for child in managed_objects:
 		if disable_on_unload:
-			child.set_deferred("process_mode", Node.PROCESS_MODE_INHERIT)
+			# child.set_deferred("process_mode", Node.PROCESS_MODE_INHERIT)
+			child.process_mode = Node.PROCESS_MODE_INHERIT
 		if hide_on_unload:
-			child.call_deferred("show")
+			# child.call_deferred("show")
+			child.show()
 
-	call_deferred("emit_signal", "loaded")
+	# call_deferred("emit_signal", "loaded")
+	emit_signal("loaded")
 
 
-func unload() -> void:
-	for node in _volatiles:
-		node.set_deferred("global_transform", _volatiles[node])
+func unload_chunk() -> void:
+	for i in len(volatile_objects):
+		# volatile_objects[i].set_deferred("global_transform", _volatile_transforms[i])
+		volatile_objects[i].global_transform = _volatile_transforms[i]
 
-	for child in whitelist:
+	if disable_on_unload:
+		loader.process_mode = Node.PROCESS_MODE_DISABLED
+	if hide_on_unload:
+		loader.hide()
+
+	for child in managed_objects:
 		if disable_on_unload:
-			child.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+			# child.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+			child.process_mode = Node.PROCESS_MODE_DISABLED
 		if hide_on_unload:
-			child.call_deferred("hide")
+			# child.call_deferred("hide")
+			child.hide()
 	
-	call_deferred("emit_signal", "unloaded")
+	emit_signal("unloaded")
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if _thread.is_started():
-		_thread.wait_to_finish()
-	_thread.start(self.load)
+	load_chunk()
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if _thread.is_started():
-		_thread.wait_to_finish()
-	_thread.start(self.unload)
+	unload_chunk()
