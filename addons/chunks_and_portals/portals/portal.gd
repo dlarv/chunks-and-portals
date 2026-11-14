@@ -6,7 +6,10 @@ class_name Portal
 @export var link: Portal
 @export var size: Vector3
 
-@export var use_viewport := true
+@export_group("Viewport")
+@export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_viewport := true
+@export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var viewport_render_layers := 2
+
 @export_group("Displacer")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
 @export var exit_override: Marker3D
@@ -17,7 +20,6 @@ var displacer: PortalDisplacer
 var was_initialized := false
 
 var _searched_for_components := false
-
 
 func _enter_tree() -> void:
 	if Engine.is_editor_hint(): return
@@ -40,6 +42,7 @@ func init_viewport() -> void:
 	viewport = get_portal_viewport()
 	viewport.link = link.get_portal_viewport()
 	viewport.size = size
+	viewport.layers = viewport_render_layers
 
 
 func init_displacer() -> void:

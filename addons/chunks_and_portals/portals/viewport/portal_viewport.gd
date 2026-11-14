@@ -6,12 +6,14 @@ const PortalMaterial := preload("uid://bech1jwwbgeoy")
 
 @export var link: PortalViewport: set = set_link
 @export var size: Vector3: set = set_mesh_size
+@export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var layers := 2
 
 var viewport: SubViewport
 var camera_origin: Node3D
 var camera: Camera3D
 var relative_player: Marker3D
 var mesh_instance: MeshInstance3D
+var notifier: VisibleOnScreenNotifier3D
 
 var _viewport_texture: ShaderMaterial
 
@@ -24,10 +26,14 @@ func _init(vp:PortalViewport=null) -> void:
 
 	mesh_instance = MeshInstance3D.new()
 	add_child(mesh_instance)
-	mesh_instance.layers = 2
+	mesh_instance.layers = layers
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.extra_cull_margin = 16_384
 	mesh_instance.material_override = _viewport_texture
+
+	notifier = VisibleOnScreenNotifier3D.new()
+	notifier.layers = layers
+	mesh_instance.add_child(notifier)
 
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -54,10 +60,13 @@ func _ready() -> void:
 
 	if link != null:
 		set_viewport_texture(link.viewport.get_texture())
+	else:
+		mesh_instance.hide()
 
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
+	elif not notifier.is_on_screen(): return
 	elif link == null: return
 	viewport.size = get_parent().get_viewport().size
 	link.camera.transform = get_relative_transform()
