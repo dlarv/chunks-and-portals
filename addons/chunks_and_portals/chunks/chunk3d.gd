@@ -1,11 +1,19 @@
+@tool
 extends Area3D
+class_name Chunk3D
 
 signal loaded
 signal unloaded
 
-
 ## If true, chunk will handle its logic independently from any ChunkManagers
-@export var ignore_chunk_manager := false
+@export var ignore_chunk_manager := false:
+	set(val):
+		ignore_chunk_manager = val
+		if val and chunk_manager_id != -1:
+			var manager := instance_from_id(chunk_manager_id)
+			manager.unclaim_chunk(self, true)
+@export_custom(PROPERTY_USAGE_READ_ONLY, "") var is_externally_managed: bool:
+	get: return chunk_manager_id != -1
 @export var disable_on_unload := true
 @export var hide_on_unload := true
 @export var ignored_objects: Array[Node]
@@ -14,6 +22,9 @@ signal unloaded
 @export var volatile_objects: Array[Node3D]
 ## Objects who can leave the chunk boundaries and should be managed by a different chunk when they do
 @export var transient_objects: Array[Node3D]
+
+## Set by ChunkManager when claimed.
+@export_storage var chunk_manager_id: int = -1
 
 var loader: Node3D
 
