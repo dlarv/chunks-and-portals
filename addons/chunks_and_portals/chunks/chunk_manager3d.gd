@@ -23,19 +23,6 @@ func setup() -> void:
 	_load_thread = Thread.new()
 	_unload_thread = Thread.new()
 
-	var mid := len(managed_chunks) / 2
-	# var _thread_1 := Thread.new()
-	# var _thread_2 := Thread.new()
-	#
-	# _thread_1.start(setup_chunks.bind(managed_chunks.slice(0, mid)))
-	# _thread_2.start(setup_chunks.bind(managed_chunks.slice(mid)))
-	# _thread_1.wait_to_finish()
-	# _thread_2.wait_to_finish()
-
-	# setup_chunks()
-	#for chunk in managed_chunks:
-		#chunk.setup()
-		#chunk.unload_chunk()
 
 func setup_multithreaded() -> void:
 	var _thread_1 := Thread.new()

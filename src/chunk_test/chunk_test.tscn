@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://dedjgqpfq750l"]
+
+[ext_resource type="PackedScene" uid="uid://chqgsn4tbql6m" path="res://src/chunk_test/room.tscn" id="1_7bspe"]
+[ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="2_hd56n"]
+[ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
+
+[node name="ChunkTest" type="Node3D" unique_id=160112754]
+
+[node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
+collision_mask = 0
+managed_objects = [NodePath("../Portal"), NodePath("../Portal6")]
+
+[node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+managed_objects = [NodePath("../Portal2"), NodePath("../Portal3")]
+
+[node name="Room3" parent="." unique_id=1368763255 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+managed_objects = [NodePath("../Portal5"), NodePath("../Portal4")]
+
+[node name="Portal" type="Node3D" parent="." unique_id=125905342 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.75)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal2")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal2" type="Node3D" parent="." unique_id=1149393552 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -7.291949)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal3" type="Node3D" parent="." unique_id=628479935 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -16.747911)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal4")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal4" type="Node3D" parent="." unique_id=1551606982 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -19.248377)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal3")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal5" type="Node3D" parent="." unique_id=340124019 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -28.74434)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal6")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Portal6" type="Node3D" parent="." unique_id=1422425396 node_paths=PackedStringArray("link")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
+script = ExtResource("2_hd56n")
+link = NodePath("../Portal5")
+size = Vector3(2, 4, 0.5)
+metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="Player" parent="." unique_id=1398647459 instance=ExtResource("3_4vbm2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20481026, 0, 1.3558116)
+collision_layer = 259
