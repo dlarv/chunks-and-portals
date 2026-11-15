@@ -36,27 +36,34 @@ size = Vector3(0.25, 4, 4)
 
 [node name="Demo" type="Node3D" unique_id=1652262127]
 
-[node name="ChunkManager" type="Node" parent="." unique_id=2060914224 node_paths=PackedStringArray("managed_chunks")]
+[node name="ChunkDemo" type="Node3D" parent="." unique_id=1017005476]
+
+[node name="ChunkManager" type="Node" parent="ChunkDemo" unique_id=2060914224 node_paths=PackedStringArray("managed_chunks")]
 script = ExtResource("1_svejp")
-managed_chunks = [NodePath("Chunk")]
+managed_chunks = [NodePath("Chunk"), NodePath("Chunk2")]
 metadata/_custom_type_script = "uid://ccvkkemvxcil1"
 
-[node name="Chunk" parent="ChunkManager" unique_id=345162937 instance=ExtResource("2_36gju")]
+[node name="Chunk" parent="ChunkDemo/ChunkManager" unique_id=345162937 instance=ExtResource("2_36gju")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -18.106)
 is_externally_managed = true
-chunk_manager_id = 1747682662312
+chunk_manager_id = 1745300297700
 
-[node name="PortalViewport" type="Node3D" parent="ChunkManager/Chunk" unique_id=1399896621]
+[node name="PortalViewport" type="Node3D" parent="ChunkDemo/ChunkManager/Chunk" unique_id=1399896621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 0)
 script = ExtResource("7_n4w22")
 size = Vector3(4, 4, 0.25)
 metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 
-[node name="PortalViewport2" type="Node3D" parent="ChunkManager/Chunk" unique_id=669799286]
+[node name="PortalViewport2" type="Node3D" parent="ChunkDemo/ChunkManager/Chunk" unique_id=669799286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, 0)
 script = ExtResource("7_n4w22")
 size = Vector3(4, 4, 0.25)
 metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
+
+[node name="Chunk2" parent="ChunkDemo/ChunkManager" unique_id=1754270340 instance=ExtResource("2_36gju")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.225727, 0, -18.105997)
+is_externally_managed = true
+chunk_manager_id = 1745300297700
 
 [node name="Ground" type="CSGCombiner3D" parent="." unique_id=1433826252]
 transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.3711385e-08, 5.9263353, 0, 0.69207144)

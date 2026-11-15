@@ -2,8 +2,11 @@
 extends Area3D
 class_name Chunk3D
 
+signal setup_finished
 signal loaded
 signal unloaded
+
+const TRANSIENT_OBJECT_TAG := "transient_chunk_obj"
 
 ## If true, chunk will handle its logic independently from any ChunkManagers
 @export var ignore_chunk_manager := false:
@@ -22,6 +25,8 @@ signal unloaded
 @export var volatile_objects: Array[Node3D]
 ## Objects who can leave the chunk boundaries and should be managed by a different chunk when they do
 @export var transient_objects: Array[Node3D]
+## Can transient objects load this chunk
+@export var is_transient_loadable := false
 
 ## Set by ChunkManager when claimed.
 @export_storage var chunk_manager_id: int = -1
@@ -32,14 +37,56 @@ var _volatile_transforms: Array[Transform3D]
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
+	elif is_externally_managed: return
 
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
+	setup()
+	unload_chunk()
+
+
+func load_chunk() -> void:
+	if disable_on_unload:
+		loader.process_mode = Node.PROCESS_MODE_INHERIT
+	if hide_on_unload:
+		loader.show()
+
+	for child in managed_objects:
+		if disable_on_unload:
+			child.process_mode = Node.PROCESS_MODE_INHERIT
+		if hide_on_unload:
+			child.show()
+
+	emit_signal("loaded")
+
+
+func unload_chunk() -> void:
+	for i in len(volatile_objects):
+		volatile_objects[i].global_transform = _volatile_transforms[i]
+
+	if disable_on_unload:
+		loader.process_mode = Node.PROCESS_MODE_DISABLED
+	if hide_on_unload:
+		loader.hide()
+
+	for child in managed_objects:
+		if disable_on_unload:
+			child.process_mode = Node.PROCESS_MODE_DISABLED
+		if hide_on_unload:
+			child.hide()
+	
+	emit_signal("unloaded")
+
+
+func setup() -> void:
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
+	if not body_exited.is_connected(_on_body_exited):
+		body_exited.connect(_on_body_exited)
 
 	var children := get_children()
 
 	# Remove all non-managed objects and managed objects that shouldn't be reparented
 	for obj: Node in ignored_objects + transient_objects + managed_objects:
+		if obj == null: continue
 		var idx := obj.get_index()
 		if children[idx] == obj:
 			children[idx] = null
@@ -56,52 +103,28 @@ func _ready() -> void:
 	_volatile_transforms = []
 	for obj in volatile_objects:
 		_volatile_transforms.append(obj.global_transform)
-	
-	unload_chunk()
 
+	# Add transient objects to group
+	for obj in transient_objects:
+		obj.add_to_group(TRANSIENT_OBJECT_TAG)
 
-func load_chunk() -> void:
-	if disable_on_unload:
-		loader.process_mode = Node.PROCESS_MODE_INHERIT
-	if hide_on_unload:
-		loader.show()
-
-	for child in managed_objects:
-		if disable_on_unload:
-			# child.set_deferred("process_mode", Node.PROCESS_MODE_INHERIT)
-			child.process_mode = Node.PROCESS_MODE_INHERIT
-		if hide_on_unload:
-			# child.call_deferred("show")
-			child.show()
-
-	# call_deferred("emit_signal", "loaded")
-	emit_signal("loaded")
-
-
-func unload_chunk() -> void:
-	for i in len(volatile_objects):
-		# volatile_objects[i].set_deferred("global_transform", _volatile_transforms[i])
-		volatile_objects[i].global_transform = _volatile_transforms[i]
-
-	if disable_on_unload:
-		loader.process_mode = Node.PROCESS_MODE_DISABLED
-	if hide_on_unload:
-		loader.hide()
-
-	for child in managed_objects:
-		if disable_on_unload:
-			# child.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
-			child.process_mode = Node.PROCESS_MODE_DISABLED
-		if hide_on_unload:
-			# child.call_deferred("hide")
-			child.hide()
-	
-	emit_signal("unloaded")
+	setup_finished.emit()
 
 
 func _on_body_entered(body: Node3D) -> void:
-	load_chunk()
+	if body.is_in_group(TRANSIENT_OBJECT_TAG):
+		if transient_objects.find(body) == -1:
+			transient_objects.append(body)
+		if is_transient_loadable:
+			load_chunk()
+	else:
+		load_chunk()
 
 
 func _on_body_exited(body: Node3D) -> void:
-	unload_chunk()
+	if body.is_in_group(TRANSIENT_OBJECT_TAG):
+		var idx :=transient_objects.find(body) 
+		if idx > -1:
+			transient_objects.remove_at(idx)
+	else:
+		unload_chunk()
