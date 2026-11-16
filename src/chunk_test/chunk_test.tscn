@@ -4,25 +4,58 @@
 [ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="2_hd56n"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vbm2"]
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5d81k"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5d81k"]
+albedo_color = Color(0, 1, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kbs2k"]
+albedo_color = Color(0, 0, 1, 1)
+
 [node name="ChunkTest" type="Node3D" unique_id=160112754]
 
 [node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
 collision_mask = 0
-managed_objects = [NodePath("../Portal"), NodePath("../Portal6")]
+managed_objects = [NodePath("MeshInstance3D")]
+unload_mode = 2
+limited_visual_layers = 16
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=1696111349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_4vbm2")
+mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
-managed_objects = [NodePath("../Portal2"), NodePath("../Portal3")]
+managed_objects = [NodePath("MeshInstance3D")]
+unload_mode = 2
+limited_visual_layers = 16
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Room2" unique_id=390868712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_5d81k")
+mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Room3" parent="." unique_id=1368763255 node_paths=PackedStringArray("managed_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
-managed_objects = [NodePath("../Portal5"), NodePath("../Portal4")]
+managed_objects = [NodePath("MeshInstance3D")]
+unload_mode = 2
+limited_visual_layers = 16
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Room3" unique_id=1519551197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_kbs2k")
+mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Portal" type="Node3D" parent="." unique_id=125905342 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.75)
 script = ExtResource("2_hd56n")
 link = NodePath("../Portal2")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 6
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal2" type="Node3D" parent="." unique_id=1149393552 node_paths=PackedStringArray("link")]
@@ -37,6 +70,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -16.747911)
 script = ExtResource("2_hd56n")
 link = NodePath("../Portal4")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 6
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal4" type="Node3D" parent="." unique_id=1551606982 node_paths=PackedStringArray("link")]

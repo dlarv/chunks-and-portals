@@ -5,6 +5,8 @@ class_name Chunk3D
 signal setup_finished
 signal loaded
 signal unloaded
+signal limit_loaded_physics
+signal limit_loaded_visual
 
 ## Determines behavior of chunk when unloaded
 enum UnloadMode { 
@@ -13,6 +15,8 @@ enum UnloadMode {
 	LIMIT_VISUAL, 	## Chunk physics is frozen and chunk is only rendered on limited visual layers.
 	LIMIT 			## Combines LIMIT_VISUAL and LIMIT_PHYSICS.
 }
+
+enum LoadMode { NONE, IGNORE, LIMIT, FULL }
 
 @export var ignored_objects: Array[Node]
 @export var managed_objects: Array[Node]
@@ -26,16 +30,20 @@ enum UnloadMode {
 @export_flags_3d_physics var transient_1_layers := 256
 ## Objects which only load physics when entering chunk
 @export_flags_3d_physics var transient_2_layers := 512
+@export_flags_3d_render var limited_visual_layers := 2
 
 var loader: Node3D
 
 var _volatile_transforms: Array[Transform3D]
+var _visual_instances: Array[VisualInstance3D]
+var _initial_visual_layers: Array[int]
+var _was_limit_loaded_visual := false
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
 	setup()
-	unload_chunk()
+	unload()
 
 
 func setup() -> void:
@@ -54,7 +62,7 @@ func setup() -> void:
 	for obj: Node in ignored_objects + managed_objects:
 		if obj == null: continue
 		var idx := obj.get_index()
-		if children[idx] == obj:
+		if len(children) > idx and children[idx] == obj:
 			children[idx] = null
 
 	# Reparent managed children
@@ -76,35 +84,126 @@ func setup() -> void:
 	setup_finished.emit()
 
 
-func load_chunk() -> void:
-	loader.process_mode = Node.PROCESS_MODE_INHERIT
-	loader.show()
+func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
+	# Physics LIMIT and FULL modes are the same.
+	var physics_loader: Callable
+	match physics:
+		LoadMode.FULL,LoadMode.LIMIT:
+			physics_loader = func(obj): obj.process_mode = Node.PROCESS_MODE_INHERIT
+		LoadMode.NONE:
+			physics_loader = func(obj): obj.process_mode = Node.PROCESS_MODE_DISABLED
+		LoadMode.IGNORE,_:
+			physics_loader = func(obj): pass
 
-	for child in managed_objects:
-		child.process_mode = Node.PROCESS_MODE_INHERIT
-		child.show()
+	# Visual LIMIT mode starts the same as FULL, but has additional step later on.
+	var visual_loader: Callable
+	match visual:
+		LoadMode.FULL, LoadMode.LIMIT:
+			visual_loader = func(obj): obj.show()
+		LoadMode.NONE:
+			visual_loader = func(obj): obj.hide()
+		LoadMode.IGNORE,_:
+			visual_loader = func(obj): pass
 
+	for child in managed_objects + [loader]:
+		physics_loader.call(child)
+		visual_loader.call(child)
+
+	# if visual LIMIT mode, only render on selected layers
+	if visual == LoadMode.LIMIT:
+		_was_limit_loaded_visual = true
+		if len(_visual_instances) == 0:
+			_retrieve_visual_instances(true)
+		else:
+			for obj in _visual_instances:
+				obj.layers = limited_visual_layers
+	elif _was_limit_loaded_visual:
+		_was_limit_loaded_visual = false
+		for i in len(_visual_instances):
+			_visual_instances[i].layers = _initial_visual_layers[i]
+
+
+func fully_load() -> void:
+	_update_load_state()
 	loaded.emit()
 
 
-func unload_chunk() -> void:
+func unload() -> void:
 	for i in len(volatile_objects):
 		volatile_objects[i].global_transform = _volatile_transforms[i]
 
-	loader.process_mode = Node.PROCESS_MODE_DISABLED
-	loader.hide()
+	var visual_mode: LoadMode
+	var physics_mode: LoadMode
+	match unload_mode:
+		UnloadMode.FULL:
+			visual_mode = LoadMode.NONE
+			physics_mode = LoadMode.NONE
+		UnloadMode.LIMIT_PHYSICS:
+			visual_mode = LoadMode.NONE
+			physics_mode = LoadMode.LIMIT
+		UnloadMode.LIMIT_VISUAL:
+			visual_mode = LoadMode.LIMIT
+			physics_mode = LoadMode.NONE
+		UnloadMode.LIMIT:
+			visual_mode = LoadMode.LIMIT
+			physics_mode = LoadMode.LIMIT
 
-	for child in managed_objects:
-		child.process_mode = Node.PROCESS_MODE_DISABLED
-		child.hide()
-	
+	_update_load_state(physics_mode, visual_mode)
 	unloaded.emit()
 
 
+func limited_load_visual() -> void:
+	_update_load_state(LoadMode.NONE, LoadMode.LIMIT)
+	limit_loaded_visual.emit()
+
+
+func limited_load_physics() -> void:
+	_update_load_state(LoadMode.LIMIT, LoadMode.NONE)
+	limit_loaded_physics.emit()
+
+
+func limited_load() -> void:
+	_update_load_state(LoadMode.LIMIT, LoadMode.LIMIT)
+	limit_loaded_physics.emit()
+	limit_loaded_visual.emit()
+
+
 func _on_body_entered(body: Node3D) -> void:
-	print(body.name)
-	load_chunk()
+	fully_load()
 
 
 func _on_body_exited(body: Node3D) -> void:
-	unload_chunk()
+	unload()
+
+
+# Not the most efficient method, but will only be called on-demand by chunks who need it.
+# I would restrict this to the editor, but I'm worried I/the user will forget to call this method everytime they change
+# something about the chunk.
+func _retrieve_visual_instances(update_layer_value:=false) -> void:
+	_visual_instances = []
+	_initial_visual_layers = []
+	var children = []
+
+	# Ensure no ignored objects or their descendents are included.
+	for child in find_children("", "VisualInstance3D"):
+		var flag := true
+		for obj in ignored_objects:
+			flag = flag and not obj.is_ancestor_of(child)
+
+		if flag:
+			children.append(child)
+
+	# Since these objects were manually whitelisted, no extra checks are needed.
+	for obj in managed_objects:
+		children.append_array(obj.find_children("", "VisualInstance3D"))
+
+
+	# Only include child if their direct parent isn't already included
+	for child: VisualInstance3D in children:
+		var parent := child.get_parent()
+		if not parent is VisualInstance3D or not parent in _visual_instances: 
+			_visual_instances.append(child)
+			_initial_visual_layers.append(child.layers)
+
+			if update_layer_value:
+				child.layers = limited_visual_layers
