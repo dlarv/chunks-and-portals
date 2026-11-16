@@ -185,7 +185,7 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	var children = []
 
 	# Ensure no ignored objects or their descendents are included.
-	for child in find_children("", "VisualInstance3D"):
+	for child in find_children("", "VisualInstance3D", true, false):
 		var flag := true
 		for obj in ignored_objects:
 			flag = flag and not obj.is_ancestor_of(child)
@@ -195,7 +195,7 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 
 	# Since these objects were manually whitelisted, no extra checks are needed.
 	for obj in managed_objects:
-		children.append_array(obj.find_children("", "VisualInstance3D"))
+		children.append_array(obj.find_children("", "VisualInstance3D", true, false))
 
 
 	# Only include child if their direct parent isn't already included
