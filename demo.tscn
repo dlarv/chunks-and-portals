@@ -55,7 +55,6 @@ metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 [node name="Chunk2" parent="ChunkDemo" unique_id=1754270340 instance=ExtResource("2_36gju")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.225727, 0, -18.105997)
 override_defaults = true
-unload_mode = null
 
 [node name="Ground" type="CSGCombiner3D" parent="." unique_id=1433826252]
 transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.3711385e-08, 5.9263353, 0, 0.69207144)
@@ -96,7 +95,6 @@ light_energy = 0.5
 [node name="Player" parent="." unique_id=1398647459 instance=ExtResource("9_5g7v7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.012986, -0.47904682, 6.8399796)
 collision_layer = 3
-angular_damp = 5.0
 jump_height = 3.0
 
 [node name="SpinningBalls" parent="." unique_id=1640611935 instance=ExtResource("8_n4w22")]

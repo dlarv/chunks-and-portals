@@ -15,6 +15,10 @@ var relative_player: Marker3D
 var mesh_instance: MeshInstance3D
 var notifier: VisibleOnScreenNotifier3D
 
+var on_screen: bool:
+	get:
+		return notifier and notifier.is_on_screen()
+
 var _viewport_texture: ShaderMaterial
 
 
@@ -68,6 +72,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	elif not notifier.is_on_screen(): return
 	elif link == null: return
+
 	viewport.size = get_parent().get_viewport().size
 	link.camera.transform = get_relative_transform()
 

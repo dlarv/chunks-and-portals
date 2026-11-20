@@ -30,20 +30,26 @@ enum LoadMode { NONE, IGNORE, LIMIT, FULL }
 @export_flags_3d_physics var transient_1_layers := 256
 ## Objects which only load physics when entering chunk
 @export_flags_3d_physics var transient_2_layers := 512
+## If chunk is visually limit loaded, all VisualInstance3Ds will be changed to render on this layer
 @export_flags_3d_render var limited_visual_layers := 2
+## If greater than 0, visual limit load mode will only affect VisualInstance3Ds that are on these layers
+@export_flags_3d_render var limited_visual_mask := 1
+
 
 var loader: Node3D
 
 var _volatile_transforms: Array[Transform3D]
 var _visual_instances: Array[VisualInstance3D]
 var _initial_visual_layers: Array[int]
+## Objects which are hidden on unload, regardless of mode.
+var _simple_hide_objects: Array[VisualInstance3D]
 var _was_limit_loaded_visual := false
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
 	setup()
-	unload()
+	unload(true)
 
 
 func setup() -> void:
@@ -128,7 +134,7 @@ func fully_load() -> void:
 	loaded.emit()
 
 
-func unload() -> void:
+func unload(suppress_signal:=false) -> void:
 	for i in len(volatile_objects):
 		volatile_objects[i].global_transform = _volatile_transforms[i]
 
@@ -149,7 +155,8 @@ func unload() -> void:
 			physics_mode = LoadMode.LIMIT
 
 	_update_load_state(physics_mode, visual_mode)
-	unloaded.emit()
+	if not suppress_signal:
+		unloaded.emit()
 
 
 func limited_load_visual() -> void:
@@ -202,6 +209,9 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	for child: VisualInstance3D in children:
 		var parent := child.get_parent()
 		if not parent is VisualInstance3D or not parent in _visual_instances: 
+			if limited_visual_mask > 0 and not child.layers & limited_visual_mask:
+				continue
+
 			_visual_instances.append(child)
 			_initial_visual_layers.append(child.layers)
 

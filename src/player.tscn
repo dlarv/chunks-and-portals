@@ -32,7 +32,7 @@ mesh = SubResource("CapsuleMesh_m0rpm")
 
 [node name="OrbitalCameraController" type="Camera3D" parent="." unique_id=1390279643 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0, 3, 5)
-cull_mask = 1048559
+cull_mask = 1048551
 size = 0.001
 script = ExtResource("2_onrkg")
 target = NodePath("..")
