@@ -6,7 +6,13 @@ const PortalMaterial := preload("uid://bech1jwwbgeoy")
 
 @export var link: PortalViewport: set = set_link
 @export var size: Vector3: set = set_mesh_size
-@export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var layers := 2
+@export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var layers := 2:
+	set(val):
+		layers = val
+		if camera:
+			camera.cull_mask = ~layers
+		if mesh_instance:
+			mesh_instance.layers = layers	
 
 var viewport: SubViewport
 var camera_origin: Node3D
@@ -52,7 +58,8 @@ func _init(vp:PortalViewport=null) -> void:
 
 	camera = Camera3D.new()
 	camera_origin.add_child(camera)
-	camera.set_cull_mask_value(2, false)
+	# camera.set_cull_mask_value(layers, false)
+	camera.cull_mask = ~layers
 
 	relative_player = Marker3D.new()
 	camera_origin.add_child(relative_player)
