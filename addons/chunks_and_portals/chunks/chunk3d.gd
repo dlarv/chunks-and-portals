@@ -8,6 +8,8 @@ class_name Chunk3D
 signal setup_finished
 signal loaded
 signal unloaded
+## Fires when is neither fully loaded or fully unloaded
+signal partially_loaded
 signal updated_load_state(physics: LoadMode, visual: LoadMode)
 
 const VISUAL := 0
@@ -20,7 +22,7 @@ enum UnloadMode {
 	UNLOAD_PHYSICS, ## Physics system is frozen, but Chunk continues to render.
 	PARTIAL_VISUAL, ## Chunk physics is frozen and chunk is only rendered on limited visual layers.
 	PARTIAL_BOTH, 	## Like LIMIT_VISUAL, but physics isn't frozen.
-	NONE,			## Chunk will not be unloaded.
+	LOAD_FULLY,		## Chunk will be fully loaded at all times.
 }
 
 ## Determines behaviour when loading Chunk, either fully or partially.
@@ -54,20 +56,24 @@ enum LoadMode {
 ## If greater than 0, partially unloading visuals will only affect VisualInstance3Ds that are on these layers.
 @export_flags_3d_render var limited_visual_mask := 1
 
-var loader: Node3D
+var loader: Node3D = null
 var is_loaded := false
+var current_physics_state: LoadMode
+var current_visual_state: LoadMode
 
 var _volatile_transforms: Array[Transform3D]
 var _visual_instances: Array[VisualInstance3D]
 var _initial_visual_layers: Array[int]
-var _was_limit_loaded_visual := false
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
 	setup()
-	unload(true)
+	# Manually unload chunk, as most logic is unnecessary.
+	var visual_mode := get_load_mode(VISUAL, unload_mode)
+	var physics_mode := get_load_mode(PHYSICS, unload_mode)
+	_update_load_state(physics_mode, visual_mode, true)
 
 
 func setup() -> void:
@@ -109,26 +115,31 @@ func setup() -> void:
 	setup_finished.emit()
 
 
-func update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
-	# Physics LIMIT and FULL modes are the same.
-	var physics_loader: Callable
-	match physics:
-		LoadMode.FULL,LoadMode.PARTIAL:
-			physics_loader = func(obj): obj.process_mode = Node.PROCESS_MODE_INHERIT
-		LoadMode.NONE:
-			physics_loader = func(obj): obj.process_mode = Node.PROCESS_MODE_DISABLED
-		LoadMode.IGNORE,_:
-			physics_loader = func(obj): pass
+func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL, force:=false) -> void:
+	var prev_physics_state := current_physics_state
+	var prev_visual_state := current_visual_state
+	current_physics_state = physics
+	current_visual_state = visual
 
-	# Visual LIMIT mode starts the same as FULL, but has additional step later on.
-	var visual_loader: Callable
-	match visual:
-		LoadMode.FULL, LoadMode.PARTIAL:
-			visual_loader = func(obj): obj.show()
-		LoadMode.NONE:
-			visual_loader = func(obj): obj.hide()
-		LoadMode.IGNORE,_:
-			visual_loader = func(obj): pass
+	# Skip logic if no changes are to be made
+	var ignore_both := false
+	if not force:
+		if current_physics_state == LoadMode.IGNORE or prev_physics_state == current_physics_state:
+			physics = LoadMode.IGNORE
+			ignore_both = true
+		if current_visual_state == LoadMode.IGNORE or  prev_visual_state == current_visual_state:
+			visual = LoadMode.IGNORE
+		else:
+			ignore_both = false
+	
+	# Signals are still omitted, however
+	if ignore_both:
+		updated_load_state.emit(current_physics_state, current_visual_state)
+		return
+
+	# Update managed objects
+	var physics_loader := get_loader(PHYSICS, physics)
+	var visual_loader := get_loader(VISUAL, visual)
 
 	for child in managed_objects + [loader]:
 		physics_loader.call(child)
@@ -136,22 +147,20 @@ func update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
 
 	# if visual LIMIT mode, only render on selected layers
 	if visual == LoadMode.PARTIAL:
-		_was_limit_loaded_visual = true
 		if len(_visual_instances) == 0:
 			_retrieve_visual_instances(true)
 		else:
 			for obj in _visual_instances:
 				obj.layers = limited_visual_layers
-	elif _was_limit_loaded_visual:
-		_was_limit_loaded_visual = false
+	elif prev_visual_state == LoadMode.PARTIAL:
 		for i in len(_visual_instances):
 			_visual_instances[i].layers = _initial_visual_layers[i]
 
-	updated_load_state.emit(physics, visual)
+	updated_load_state.emit(current_physics_state, current_visual_state)
 
 
 func fully_load() -> void:
-	update_load_state()
+	_update_load_state()
 	is_loaded = true
 	loaded.emit()
 
@@ -165,9 +174,9 @@ func unload(suppress_signal:=false, unload_mode_override:UnloadMode=-1) -> void:
 	if unload_mode_override < 0 or unload_mode_override > len(UnloadMode):
 		unload_mode_override = unload_mode
 
-	var visual_mode := _get_load_mode(VISUAL, unload_mode_override)
-	var physics_mode := _get_load_mode(PHYSICS, unload_mode_override)
-	update_load_state(physics_mode, visual_mode)
+	var visual_mode := get_load_mode(VISUAL, unload_mode_override)
+	var physics_mode := get_load_mode(PHYSICS, unload_mode_override)
+	_update_load_state(physics_mode, visual_mode)
 
 	if not suppress_signal:
 		unloaded.emit()
@@ -175,11 +184,37 @@ func unload(suppress_signal:=false, unload_mode_override:UnloadMode=-1) -> void:
 
 func partially_load(override:UnloadMode=-1) -> void:
 	if override == -1:
-		update_load_state(LoadMode.PARTIAL, LoadMode.PARTIAL)
+		_update_load_state(LoadMode.PARTIAL, LoadMode.PARTIAL)
 	else:
-		var visual_mode := _get_load_mode(VISUAL, override)
-		var physics_mode := _get_load_mode(PHYSICS, override)
-		update_load_state(physics_mode, visual_mode)
+		var visual_mode := get_load_mode(VISUAL, override)
+		var physics_mode := get_load_mode(PHYSICS, override)
+		_update_load_state(physics_mode, visual_mode)
+
+	partially_loaded.emit()
+
+
+## Remove object from managed nodes. Returns true if object was previously managed by Chunk.
+func remove_object(node: Node) -> bool:
+	if node in ignored_objects:
+		return false
+
+	ignored_objects.append(node)
+
+	# Check whether node was whitelisted.
+	var idx := managed_objects.find(node)
+	if idx > -1:
+		managed_objects.remove_at(idx)
+		return true
+
+	# Chunk has not been initialized yet.
+	if loader == null:
+		return false
+
+	if loader.is_ancestor_of(node):
+		node.reparent(self)
+		return true
+
+	return false
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -210,7 +245,6 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	for obj in managed_objects:
 		children.append_array(obj.find_children("", "VisualInstance3D", true, false))
 
-
 	# Only include child if their direct parent isn't already included
 	for child: VisualInstance3D in children:
 		var parent := child.get_parent()
@@ -225,7 +259,7 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 				child.layers = limited_visual_layers
 
 
-static func _get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
+static func get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
 	var visual_mode: LoadMode
 	var physics_mode: LoadMode
 	match mode:
@@ -241,7 +275,7 @@ static func _get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
 		UnloadMode.PARTIAL_BOTH:
 			visual_mode = LoadMode.PARTIAL
 			physics_mode = LoadMode.PARTIAL
-		UnloadMode.NONE:
+		UnloadMode.LOAD_FULLY:
 			visual_mode = LoadMode.FULL
 			physics_mode = LoadMode.FULL
 		UnloadMode.UNLOAD_FULLY,_:
@@ -251,4 +285,24 @@ static func _get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
 	if select == VISUAL:
 		return visual_mode
 	return physics_mode
+
+
+static func get_loader(select: int, mode: LoadMode) -> Callable:
+	if select == PHYSICS:
+		match mode:
+			# Physics LIMIT and FULL modes are the same.
+			LoadMode.FULL,LoadMode.PARTIAL:
+				return func(obj): obj.process_mode = Node.PROCESS_MODE_INHERIT
+			LoadMode.NONE:
+				return func(obj): obj.process_mode = Node.PROCESS_MODE_DISABLED
+			LoadMode.IGNORE,_:
+				return func(obj): pass
+	match mode:
+		# Visual LIMIT mode starts the same as FULL, but has additional step later on.
+		LoadMode.FULL, LoadMode.PARTIAL:
+			return func(obj): obj.show()
+		LoadMode.NONE:
+			return func(obj): obj.hide()
+		LoadMode.IGNORE,_:
+			return func(obj): pass
 
