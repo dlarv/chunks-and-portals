@@ -26,6 +26,7 @@ limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
+disabled = true
 linked_chunks = [NodePath("../../Room2"), NodePath("../../Room3")]
 load_mode = 3
 metadata/_custom_type_script = "uid://gv0frurg1fls"
@@ -36,7 +37,6 @@ material_override = SubResource("StandardMaterial3D_4vbm2")
 mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Portal" type="Node3D" parent="Room" unique_id=125905342 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.75)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal2")
@@ -46,7 +46,6 @@ viewport_render_layers = 8
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal6" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal5")
@@ -62,6 +61,7 @@ limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
+disabled = true
 linked_chunks = [NodePath("../../Room"), NodePath("../../Room3")]
 load_mode = 4
 metadata/_custom_type_script = "uid://gv0frurg1fls"
@@ -72,7 +72,6 @@ material_override = SubResource("StandardMaterial3D_5d81k")
 mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Portal2" type="Node3D" parent="Room2" unique_id=1149393552 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.708051)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal")
@@ -82,7 +81,6 @@ viewport_render_layers = 8
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal3" type="Node3D" parent="Room2" unique_id=628479935 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.7479115)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal4")
@@ -98,6 +96,7 @@ limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
+disabled = true
 linked_chunks = [NodePath("../../Room2"), NodePath("../../Room")]
 load_mode = 4
 
@@ -107,7 +106,6 @@ material_override = SubResource("StandardMaterial3D_kbs2k")
 mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Portal4" type="Node3D" parent="Room3" unique_id=1551606982 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751623)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal3")
@@ -117,7 +115,6 @@ viewport_render_layers = 8
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal5" type="Node3D" parent="Room3" unique_id=340124019 node_paths=PackedStringArray("link")]
-process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.744341)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal6")

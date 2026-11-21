@@ -3,11 +3,9 @@ extends Node
 class_name RoomSync
 ## Update its target Chunk3D's load state when linked Chunk3Ds are loaded/unloaded.
 
-signal loaded
-signal unloaded
-
 const UnloadMode := Chunk3D.UnloadMode
 
+@export var disabled := false
 @export var linked_chunks: Array[Chunk3D]
 ## If null, defaults to RoomSync's parent
 @export var target_chunk: Chunk3D
@@ -31,8 +29,9 @@ func _ready() -> void:
 		push_warning("RoomSync(%s) is not child of Chunk3D and doesn't have an override.")
 		return
 
-	target_chunk.loaded.connect(_on_chunk_loaded)
-	target_chunk.unloaded.connect(_on_chunk_unloaded)
+	target_chunk.loaded.connect(func(): 
+		is_partially_loaded = false
+	)
 
 	for link in linked_chunks:
 		link.loaded.connect(_on_link_loaded)
@@ -46,14 +45,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 	
 
 func _on_link_loaded() -> void: 
-	if is_chunk_loaded or is_partially_loaded: 
-		return
+	if disabled: return
+	if is_chunk_loaded or is_partially_loaded: return
 
 	_partially_load_chunk()
 	is_partially_loaded = true
 
 
 func _on_link_unloaded() -> void: 
+	if disabled: return
 	if is_chunk_loaded: return
 
 	for chunk in linked_chunks:
@@ -62,17 +62,6 @@ func _on_link_unloaded() -> void:
 
 	target_chunk.unload(true)
 	is_partially_loaded = false
-
-
-func _on_chunk_loaded() -> void:
-	is_chunk_loaded = true
-	is_partially_loaded = false
-	loaded.emit()
-
-
-func _on_chunk_unloaded() -> void:
-	is_chunk_loaded = false
-	unloaded.emit()
 
 
 func _partially_load_chunk() -> void:
