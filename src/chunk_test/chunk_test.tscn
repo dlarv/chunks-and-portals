@@ -24,9 +24,9 @@ ignored_objects = [NodePath("Portal"), NodePath("Portal6")]
 limited_visual_layers = 16
 limited_visual_mask = null
 
-[node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("links")]
+[node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
-links = [NodePath("../../Room2/RoomSync"), NodePath("../../Room3/RoomSync")]
+linked_chunks = [NodePath("../../Room2"), NodePath("../../Room3")]
 load_mode = 3
 metadata/_custom_type_script = "uid://gv0frurg1fls"
 
@@ -60,10 +60,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
 limited_visual_layers = 16
 limited_visual_mask = null
 
-[node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("links")]
+[node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
-links = [NodePath("../../Room/RoomSync"), NodePath("../../Room3/RoomSync")]
-load_mode = 3
+linked_chunks = [NodePath("../../Room"), NodePath("../../Room3")]
+load_mode = 4
 metadata/_custom_type_script = "uid://gv0frurg1fls"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room2" unique_id=390868712]
@@ -96,10 +96,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.647867, 0, -24)
 limited_visual_layers = 16
 limited_visual_mask = null
 
-[node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("links")]
+[node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
-links = [NodePath("../../Room/RoomSync"), NodePath("../../Room2/RoomSync")]
-load_mode = 3
+linked_chunks = [NodePath("../../Room2"), NodePath("../../Room")]
+load_mode = 4
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room3" unique_id=1519551197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)

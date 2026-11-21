@@ -55,6 +55,7 @@ enum LoadMode {
 @export_flags_3d_render var limited_visual_mask := 1
 
 var loader: Node3D
+var is_loaded := false
 
 var _volatile_transforms: Array[Transform3D]
 var _visual_instances: Array[VisualInstance3D]
@@ -151,10 +152,13 @@ func update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
 
 func fully_load() -> void:
 	update_load_state()
+	is_loaded = true
 	loaded.emit()
 
 
 func unload(suppress_signal:=false, unload_mode_override:UnloadMode=-1) -> void:
+	is_loaded = false
+
 	for i in len(volatile_objects):
 		volatile_objects[i].global_transform = _volatile_transforms[i]
 
