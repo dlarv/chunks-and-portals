@@ -22,7 +22,6 @@ albedo_color = Color(0, 0, 1, 1)
 collision_mask = 0
 ignored_objects = [NodePath("Portal"), NodePath("Portal6")]
 limited_visual_layers = 16
-limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
@@ -57,7 +56,6 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 [node name="Room2" parent="." unique_id=1254984930 instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
 limited_visual_layers = 16
-limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
@@ -92,7 +90,6 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 [node name="Room3" parent="." unique_id=1368763255 instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.647867, 0, -24)
 limited_visual_layers = 16
-limited_visual_mask = null
 
 [node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")

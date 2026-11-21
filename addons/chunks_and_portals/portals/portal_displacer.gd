@@ -20,6 +20,9 @@ func _init():
 	collider = CollisionShape3D.new()
 	collider.shape = shape
 
+	# Enabled by default, since if its in an unloaded chunk, logic will not work.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
 
 func _ready() -> void:
 	if link == null and exit_override == null:
