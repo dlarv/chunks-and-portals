@@ -14,7 +14,7 @@ const UnloadMode := Chunk3D.UnloadMode
 @export var load_mode: UnloadMode
 
 var is_chunk_loaded := false
-var is_limit_loaded := false
+var is_partially_loaded := false
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
@@ -45,8 +45,8 @@ func _on_link_loaded() -> void:
 	if is_chunk_loaded: 
 		return
 
-	_limit_load_chunk()
-	is_limit_loaded = true
+	_partially_load_chunk()
+	is_partially_loaded = true
 
 
 func _on_link_unloaded() -> void: 
@@ -56,7 +56,7 @@ func _on_link_unloaded() -> void:
 			return
 
 	chunk.unload(true)
-	is_limit_loaded = false
+	is_partially_loaded = false
 
 
 func _on_chunk_loaded() -> void:
@@ -69,13 +69,5 @@ func _on_chunk_unloaded() -> void:
 	unloaded.emit()
 
 
-func _limit_load_chunk() -> void:
-	match load_mode:
-		UnloadMode.LIMIT_PHYSICS:
-			chunk.limit_load_physics()
-		UnloadMode.LIMIT_VISUAL:
-			chunk.limit_load_visual()
-		UnloadMode.LIMIT:
-			chunk.limited_load()
-		UnloadMode.FULL:
-			pass
+func _partially_load_chunk() -> void:
+	chunk.partially_load(load_mode)
