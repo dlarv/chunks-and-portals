@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="chunks_and_portals"
-run/main_scene="uid://bs2wgvxp46hc6"
+run/main_scene="uid://dedjgqpfq750l"
 config/features=PackedStringArray("4.6")
 config/icon="res://icon.png"
 

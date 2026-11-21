@@ -213,5 +213,5 @@ limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
 [node name="Player" parent="." unique_id=1398647459 instance=ExtResource("3_4vbm2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20481026, 0, 1.3558116)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4547681, 0, -1.0910027)
 collision_layer = 259
