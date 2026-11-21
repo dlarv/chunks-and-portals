@@ -305,4 +305,3 @@ static func get_loader(select: int, mode: LoadMode) -> Callable:
 			return func(obj): obj.hide()
 		LoadMode.IGNORE,_:
 			return func(obj): pass
-

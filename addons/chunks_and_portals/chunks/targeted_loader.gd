@@ -64,12 +64,13 @@ func _ready():
 
 	# Ensure target is not also managed by linked chunk.
 	linked_chunk.remove_object(target)
+	
+	_on_chunk_updated(unload_mode)
 
 
 func _on_chunk_updated(mode: UnloadMode) -> void:
 	var visual_mode := Chunk3D.get_load_mode(Chunk3D.VISUAL, mode)
 	var physics_mode := Chunk3D.get_load_mode(Chunk3D.PHYSICS, mode)
-
 	_update_target_state(physics_mode, visual_mode)
 
 
@@ -104,7 +105,7 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	_visual_instances = []
 	_initial_visual_layers = []
 
-	var children = find_children("", "VisualInstance3D", true, false)
+	var children = target.find_children("", "VisualInstance3D", true, false)
 
 	# Only include child if their direct parent isn't already included
 	for child: VisualInstance3D in children:

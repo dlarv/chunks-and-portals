@@ -24,7 +24,7 @@ albedo_color = Color(1, 1, 0, 1)
 
 [node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 collision_mask = 0
-ignored_objects = [NodePath("Portal"), NodePath("Portal6")]
+ignored_objects = [NodePath("RoomSync")]
 limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
@@ -43,6 +43,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.75)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal2")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room/Portal" unique_id=676851054 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -58,6 +59,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal7")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room/Portal6" unique_id=1775634373 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -68,8 +70,9 @@ limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
-[node name="Room2" parent="." unique_id=1254984930 instance=ExtResource("1_7bspe")]
+[node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
+ignored_objects = [NodePath("RoomSync")]
 limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
@@ -88,6 +91,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.708051)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room2/Portal2" unique_id=2075852763 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -103,6 +107,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.7479115)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal4")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room2/Portal3" unique_id=508628976 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -113,8 +118,9 @@ limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
-[node name="Room3" parent="." unique_id=1368763255 instance=ExtResource("1_7bspe")]
+[node name="Room3" parent="." unique_id=1368763255 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.647867, 0, -24)
+ignored_objects = [NodePath("RoomSync")]
 limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
@@ -132,6 +138,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751623)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal3")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room3/Portal4" unique_id=244113070 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -147,6 +154,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.744341)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal6")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room3/Portal5" unique_id=1289911194 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -157,8 +165,9 @@ limited_visual_layers = 16
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
-[node name="Room4" parent="." unique_id=2122178957 instance=ExtResource("1_7bspe")]
+[node name="Room4" parent="." unique_id=2122178957 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.023804, 0, -31.49084)
+ignored_objects = [NodePath("RoomSync")]
 limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room4" unique_id=421667490 node_paths=PackedStringArray("linked_chunks")]
@@ -176,6 +185,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751623)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal5")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room4/Portal6" unique_id=1627321043 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -191,6 +201,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.744341)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal6")
 size = Vector3(2, 4, 0.5)
+viewport_render_layers = 10
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room4/Portal7" unique_id=1314480271 node_paths=PackedStringArray("target", "linked_chunk")]
