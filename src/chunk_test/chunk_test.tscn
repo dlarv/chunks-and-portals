@@ -55,15 +55,16 @@ limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
-[node name="Portal6" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link")]
+[node name="Portal8" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal7")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
-[node name="TargetedLoader" type="Node" parent="Room/Portal6" unique_id=1775634373 node_paths=PackedStringArray("target", "linked_chunk")]
+[node name="TargetedLoader" type="Node" parent="Room/Portal8" unique_id=1775634373 node_paths=PackedStringArray("target", "linked_chunk")]
 script = ExtResource("4_kbs2k")
 target = NodePath("..")
 linked_chunk = NodePath("../..")
@@ -205,7 +206,7 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 [node name="Portal7" type="Node3D" parent="Room4" unique_id=1423679627 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.744341)
 script = ExtResource("2_hd56n")
-link = NodePath("../../Room/Portal6")
+link = NodePath("../../Room/Portal8")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
 offset = Vector3(0, 0, 1)

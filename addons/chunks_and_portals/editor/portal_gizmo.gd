@@ -206,9 +206,6 @@ func _set_subgizmo_transform(id: int, transform: Transform3D) -> void:
 	var portal := get_node_3d()
 	offset_marker.transform = transform
 	portal.offset = offset_marker.position
-	
-	if portal.link:
-		portal.link.offset = -portal.offset
 
 
 func _subgizmos_intersect_ray(camera: Camera3D, point: Vector2) -> int:
