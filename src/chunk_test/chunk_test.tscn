@@ -93,7 +93,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
-offset = Vector3(0, 0, -0.92267656)
+offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room2/Portal2" unique_id=2075852763 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -110,6 +110,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal4")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room2/Portal3" unique_id=508628976 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -141,6 +142,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal3")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room3/Portal4" unique_id=244113070 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -157,6 +159,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal6")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room3/Portal5" unique_id=1289911194 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -188,6 +191,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal5")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room4/Portal6" unique_id=1627321043 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -204,6 +208,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal6")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room4/Portal7" unique_id=1314480271 node_paths=PackedStringArray("target", "linked_chunk")]

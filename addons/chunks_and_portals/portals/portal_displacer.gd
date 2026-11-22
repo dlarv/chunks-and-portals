@@ -8,6 +8,8 @@ class_name PortalDisplacer
 	set(val):
 		shape = val
 		collider.shape = val
+@export var offset: Vector3
+
 var disabled := false
 var collider: CollisionShape3D
 
@@ -37,8 +39,8 @@ func _on_body_entered(body: Node3D) -> void:
 	var other_side := get_exit_position()
 
 	# Move object to other side while preserving relative offset
-	var offset := body.global_position - global_position
-	body.global_position = other_side + offset
+	var total_offset := body.global_position - global_position - offset
+	body.global_position = other_side + total_offset
 
 
 func _on_body_exited(body: Node3D) -> void:

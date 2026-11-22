@@ -64,6 +64,7 @@ func init_displacer() -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	displacer.shape = shape
+	displacer.offset = offset
 
 
 func get_portal_viewport() -> PortalViewport:
