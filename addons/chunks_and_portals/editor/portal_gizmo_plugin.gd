@@ -1,17 +1,15 @@
 extends EditorNode3DGizmoPlugin
-
 # Change size of PortalViewport, similar to CollisionShape gizmo
 # Draw line between linked portals
 # Toggle allowing user to change size of both linked portals
 
 const PortalGizmo := preload("uid://cdub7paaq7tol")
 
-var selected_gizmos := []
-
 func _init():
 	create_material("twoway", Color(1, 1, 0))
 	create_material("oneway", Color(1, .5, 0))
 	create_material("outline", Color(0, 1, 1))
+	create_material("offset", Color(0, .5, .5))
 	create_handle_material("handles")
 
 
@@ -31,5 +29,4 @@ func _create_gizmo(node):
 
 
 func _get_priority() -> int:
-	return -1
-
+	return 5

@@ -1,6 +1,9 @@
 @tool
 extends EditorNode3DGizmo
 
+
+const PortalGizmo := preload("uid://cdub7paaq7tol")
+
 # Edit box outline vars
 var box_initial_transform: Transform3D
 var box_initial_value: Variant
@@ -18,8 +21,16 @@ var twoway_material: StandardMaterial3D = null
 var box_material: StandardMaterial3D = null
 var undo_redo: EditorUndoRedoManager = null
 
+# Connections 
+var portal: Portal
+var link: Portal
+var linked_gizmo: PortalGizmo
 
 func _redraw() -> void:
+	_execute_redraw()
+	
+
+func _try_init_vars() -> void:
 	if oneway_material == null:
 		oneway_material = get_plugin().get_material("oneway", self)
 	if twoway_material == null:
@@ -38,16 +49,22 @@ func _redraw() -> void:
 	if undo_redo == null:
 		undo_redo = EditorInterface.get_editor_undo_redo()
 
+
+func _execute_redraw() -> void:
+	_try_init_vars()
+
 	clear()
-	var portal_1: Portal = get_node_3d()
-	var portal_2: Portal = portal_1.link
 
-	_draw_line_to_link(portal_1)
-	_draw_edit_box(portal_1)
-	_draw_offset_indicator(portal_1)
-	
+	portal = get_node_3d()
+	if portal.link != link:
+		_try_set_link()
 
-func _draw_line_to_link(portal: Portal) -> void:
+	_draw_line_to_link()
+	_draw_edit_box()
+	_draw_offset_indicator()
+
+
+func _draw_line_to_link() -> void:
 	var lines := PackedVector3Array()
 	var end := portal.global_transform.inverse() * portal.get_exit_position()
 
@@ -58,7 +75,7 @@ func _draw_line_to_link(portal: Portal) -> void:
 	add_lines(lines, material, true)
 
 
-func _draw_edit_box(portal: Portal) -> void:
+func _draw_edit_box() -> void:
 	var x := portal.size.x / 2
 	var y := portal.size.y / 2
 	var z := portal.size.z / 2
@@ -105,7 +122,7 @@ func _draw_edit_box(portal: Portal) -> void:
 	add_handles(handles, get_plugin().get_material("handles", self), [])
 
 
-func _draw_offset_indicator(portal: Portal) -> void:
+func _draw_offset_indicator() -> void:
 	add_collision_triangles(offset_collider)
 	add_mesh(offset_mesh, offset_material, _get_subgizmo_transform(0))
 	add_lines([Vector3.ZERO, offset_marker.position], offset_material)
@@ -250,4 +267,18 @@ func _commit_subgizmos(ids: PackedInt32Array, restores: Array[Transform3D], canc
 	undo_redo.add_undo_method(self, "_set_subgizmo_transform", 0, restores[0])
 	undo_redo.commit_action()
 
+
+func _on_link_updated(other: Portal) -> void:
+	pass
+
+
+func _try_set_link() -> void:
+	if not portal.link or portal.link == link: return
+	link = portal.link
+
+	# Ensure both sides have links to gizmos
+	for gizmo in link.get_gizmos():
+		if gizmo is PortalGizmo:
+			linked_gizmo = gizmo
+			linked_gizmo.linked_gizmo = self
 

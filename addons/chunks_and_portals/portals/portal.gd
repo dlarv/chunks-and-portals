@@ -4,8 +4,12 @@ class_name Portal
 ## Container class for PortalDisplacer and PortalViewport. Provides tools and gizmos for easier editing.
 
 signal offset_updated(new_offset: Vector3)
+signal link_updated(link: Portal)
 
-@export var link: Portal
+@export var link: Portal:
+	set(val):
+		link = val
+		link_updated.emit(val)
 @export var size: Vector3
 
 @export_group("Viewport")
@@ -16,10 +20,7 @@ signal offset_updated(new_offset: Vector3)
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
 @export var exit_override: Marker3D
 @export_flags_3d_physics var displacer_mask_layers := 2
-@export var offset: Vector3:
-	set(val):
-		offset = val
-		offset_updated.emit(val)
+@export var offset: Vector3
 
 var viewport: PortalViewport
 var displacer: PortalDisplacer
@@ -121,3 +122,5 @@ func get_exit_position() -> Vector3:
 
 func is_two_way() -> bool:
 	return link and link.link == self
+
+

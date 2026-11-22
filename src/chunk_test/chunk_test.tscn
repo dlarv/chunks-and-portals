@@ -44,6 +44,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal2")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room/Portal" unique_id=676851054 node_paths=PackedStringArray("target", "linked_chunk")]
@@ -92,6 +93,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+offset = Vector3(0, 0, -0.92267656)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="TargetedLoader" type="Node" parent="Room2/Portal2" unique_id=2075852763 node_paths=PackedStringArray("target", "linked_chunk")]
