@@ -1,17 +1,50 @@
 @tool
 extends EditorNode3DGizmo
 
-var initial_transform: Transform3D
-var initial_value: Variant
+# Edit box outline vars
+var box_initial_transform: Transform3D
+var box_initial_value: Variant
+
+# Offset indicator vars
+var offset_radius := 0.1
+var offset_marker: Marker3D
+var offset_mesh: Mesh
+var offset_collider: TriangleMesh
+
+# Materials
+var offset_material: StandardMaterial3D = null
+var oneway_material: StandardMaterial3D = null
+var twoway_material: StandardMaterial3D = null
+var box_material: StandardMaterial3D = null
+var undo_redo: EditorUndoRedoManager = null
 
 
 func _redraw() -> void:
+	if oneway_material == null:
+		oneway_material = get_plugin().get_material("oneway", self)
+	if twoway_material == null:
+		twoway_material = get_plugin().get_material("twoway", self)
+	if offset_material == null:
+		offset_material = get_plugin().get_material("offset", self)
+
+		offset_mesh = SphereMesh.new()
+		offset_mesh.radius = offset_radius
+		offset_mesh.height = offset_radius * 2
+
+		offset_collider = TriangleMesh.new()
+		offset_collider.create_from_faces(offset_mesh.get_faces())
+	if box_material == null:
+		box_material = get_plugin().get_material("outline", self)
+	if undo_redo == null:
+		undo_redo = EditorInterface.get_editor_undo_redo()
+
 	clear()
 	var portal_1: Portal = get_node_3d()
 	var portal_2: Portal = portal_1.link
 
 	_draw_line_to_link(portal_1)
 	_draw_edit_box(portal_1)
+	_draw_offset_indicator(portal_1)
 	
 
 func _draw_line_to_link(portal: Portal) -> void:
@@ -21,9 +54,8 @@ func _draw_line_to_link(portal: Portal) -> void:
 	lines.push_back(Vector3.ZERO)
 	lines.push_back(end)
 
-	var mat = get_plugin().get_material("twoway" if portal.is_two_way() else "oneway", self) 
-
-	add_lines(lines, mat, true)
+	var material = twoway_material if portal.is_two_way() else oneway_material
+	add_lines(lines, material, true)
 
 
 func _draw_edit_box(portal: Portal) -> void:
@@ -60,7 +92,7 @@ func _draw_edit_box(portal: Portal) -> void:
 	make_line.call(c, g)
 	make_line.call(d, h)
 
-	add_lines(lines, get_plugin().get_material("outline", self), true)
+	add_lines(lines, box_material, true)
 
 	var handles := PackedVector3Array()
 	handles.push_back(Vector3(x, 0, 0))
@@ -71,6 +103,12 @@ func _draw_edit_box(portal: Portal) -> void:
 	handles.push_back(Vector3(0, 0, -z))
 
 	add_handles(handles, get_plugin().get_material("handles", self), [])
+
+
+func _draw_offset_indicator(portal: Portal) -> void:
+	add_collision_triangles(offset_collider)
+	add_mesh(offset_mesh, offset_material, _get_subgizmo_transform(0))
+	add_lines([Vector3.ZERO, offset_marker.position], offset_material)
 
 
 func _get_handle_name(id: int, secondary: bool) -> String:
@@ -86,14 +124,14 @@ func _get_handle_name(id: int, secondary: bool) -> String:
 
 
 func _begin_handle_action(id: int, secondary: bool) -> void:
-	initial_transform = get_node_3d().global_transform
-	initial_value = _get_handle_value(id, secondary)
+	box_initial_transform = get_node_3d().global_transform
+	box_initial_value = _get_handle_value(id, secondary)
 
 
 func _set_handle(id: int, secondary: bool, camera: Camera3D, end_point: Vector2) -> void:
 	var ray_from := camera.project_ray_origin(end_point)
 	var ray_dir := camera.project_ray_normal(end_point)
-	var trans := initial_transform.affine_inverse()
+	var trans := box_initial_transform.affine_inverse()
 	_box_set_handle(
 		trans * ray_from,
 		trans * (ray_from + ray_dir * 4096),
@@ -105,15 +143,15 @@ func _commit_handle(id: int, secondary: bool, restore: Variant, cancel: bool) ->
 	var action_name := "Change Box Shape Size"
 	var portal := get_node_3d()
 	if cancel:
-		portal.size = initial_value
-		portal.global_position = initial_transform.origin
+		portal.size = box_initial_value
+		portal.global_position = box_initial_transform.origin
 		return
 	var undo_redo := EditorInterface.get_editor_undo_redo()
 	undo_redo.create_action(action_name)
 	undo_redo.add_do_property(portal, "size", portal.size)
 	undo_redo.add_do_property(portal, "global_position", portal.global_position)
-	undo_redo.add_undo_property(portal, "size", initial_value)
-	undo_redo.add_undo_property(portal, "global_position", initial_transform.origin)
+	undo_redo.add_undo_property(portal, "size", box_initial_value)
+	undo_redo.add_undo_property(portal, "global_position", box_initial_transform.origin)
 	undo_redo.commit_action()
 
 
@@ -123,7 +161,7 @@ func _get_handle_value(id: int, secondary: bool) -> Variant:
 
 
 func _box_set_handle(from: Vector3, to: Vector3, id: int) -> void:
-	var initial_size := initial_value
+	var initial_size := box_initial_value
 	var portal := get_node_3d()
 	var axis := int(id / 2)
 	var box_sign := int(id % 2 * -2 + 1)
@@ -153,7 +191,7 @@ func _box_set_handle(from: Vector3, to: Vector3, id: int) -> void:
 
 	# Calculate position
 	if Input.is_key_pressed(Key.KEY_ALT):
-		portal.global_position = initial_transform.origin
+		portal.global_position = box_initial_transform.origin
 		return
 	var box_position: Vector3
 	if box_sign > 0:
@@ -163,6 +201,53 @@ func _box_set_handle(from: Vector3, to: Vector3, id: int) -> void:
 	
 	var offset := Vector3.ZERO
 	offset[axis] = (pos_end + neg_end) * 0.5
-	portal.global_position = initial_transform * offset
+	portal.global_position = box_initial_transform * offset
+
+
+func _get_subgizmo_transform(id: int) -> Transform3D:
+	if offset_marker == null:
+		offset_marker = Marker3D.new()
+		get_node_3d().add_child(offset_marker)
+		offset_marker.position = get_node_3d().offset
+	
+	offset_marker.position = get_node_3d().offset
+	return offset_marker.transform
+
+
+func _set_subgizmo_transform(id: int, transform: Transform3D) -> void:
+	var portal := get_node_3d()
+	offset_marker.transform = transform
+	portal.offset = offset_marker.position
+	
+	if portal.link:
+		portal.link.offset = -portal.offset
+
+
+func _subgizmos_intersect_ray(camera: Camera3D, point: Vector2) -> int:
+	var trans := offset_marker.global_transform.affine_inverse()
+	var ray_from := camera.project_ray_origin(point)
+	var ray_dir :=camera.project_ray_normal(point)
+
+	var to := trans * (ray_from + ray_dir * 4096)
+	var cam := trans * camera.global_position
+	var intersection := offset_collider.intersect_ray(cam, to)
+
+	if intersection.has("position"):
+		return 0
+	return -1
+	
+
+func _commit_subgizmos(ids: PackedInt32Array, restores: Array[Transform3D], cancel: bool) -> void:
+	var action_name := "Set Offset"
+	var portal := get_node_3d()
+	if cancel:
+		offset_marker.transform = restores[0]
+		portal.offset = offset_marker.position
+		return
+
+	undo_redo.create_action(action_name)
+	undo_redo.add_do_method(self, "_set_subgizmo_transform", 0, _get_subgizmo_transform(0))
+	undo_redo.add_undo_method(self, "_set_subgizmo_transform", 0, restores[0])
+	undo_redo.commit_action()
 
 

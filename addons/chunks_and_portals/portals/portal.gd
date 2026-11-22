@@ -3,6 +3,8 @@ extends Node3D
 class_name Portal
 ## Container class for PortalDisplacer and PortalViewport. Provides tools and gizmos for easier editing.
 
+signal offset_updated(new_offset: Vector3)
+
 @export var link: Portal
 @export var size: Vector3
 
@@ -14,6 +16,10 @@ class_name Portal
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
 @export var exit_override: Marker3D
 @export_flags_3d_physics var displacer_mask_layers := 2
+@export var offset: Vector3:
+	set(val):
+		offset = val
+		offset_updated.emit(val)
 
 var viewport: PortalViewport
 var displacer: PortalDisplacer
@@ -23,6 +29,7 @@ var _searched_for_components := false
 
 func _enter_tree() -> void:
 	if Engine.is_editor_hint(): return
+
 	if was_initialized: return
 
 	if link and (use_viewport or link.use_viewport):
