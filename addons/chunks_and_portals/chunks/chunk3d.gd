@@ -218,11 +218,29 @@ func remove_object(node: Node) -> bool:
 
 
 func _on_body_entered(body: Node3D) -> void:
+	print("%s loaded" % name)
 	fully_load()
 
 
 func _on_body_exited(body: Node3D) -> void:
+	print("%s unloaded" % name)
 	unload()
+
+
+func compare_state(mode: UnloadMode) -> bool:
+	match mode:
+		UnloadMode.UNLOAD_VISUAL:
+			return current_physics_state == LoadMode.FULL and current_visual_state == LoadMode.NONE
+		UnloadMode.UNLOAD_PHYSICS:
+			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.FULL
+		UnloadMode.PARTIAL_VISUAL:
+			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.PARTIAL
+		UnloadMode.PARTIAL_BOTH:
+			return current_physics_state == LoadMode.PARTIAL and current_visual_state == LoadMode.PARTIAL
+		UnloadMode.LOAD_FULLY:
+			return current_physics_state == LoadMode.FULL and current_visual_state == LoadMode.FULL
+		UnloadMode.UNLOAD_FULLY,_:
+			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.NONE
 
 
 # Not the most efficient method, but will only be called on-demand by chunks who need it.

@@ -150,7 +150,7 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 script = ExtResource("4_kbs2k")
 target = NodePath("..")
 linked_chunk = NodePath("../..")
-limited_visual_layers = 16
+limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
@@ -167,7 +167,7 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 script = ExtResource("4_kbs2k")
 target = NodePath("..")
 linked_chunk = NodePath("../..")
-limited_visual_layers = 16
+limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
@@ -199,7 +199,7 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 script = ExtResource("4_kbs2k")
 target = NodePath("..")
 linked_chunk = NodePath("../..")
-limited_visual_layers = 16
+limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
@@ -216,7 +216,7 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 script = ExtResource("4_kbs2k")
 target = NodePath("..")
 linked_chunk = NodePath("../..")
-limited_visual_layers = 16
+limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
