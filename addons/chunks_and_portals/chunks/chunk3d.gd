@@ -58,8 +58,8 @@ enum LoadMode {
 
 var loader: Node3D = null
 var is_loaded := false
-var current_physics_state: LoadMode
-var current_visual_state: LoadMode
+var current_physics_state := LoadMode.FULL
+var current_visual_state := LoadMode.FULL
 
 var _volatile_transforms: Array[Transform3D]
 var _visual_instances: Array[VisualInstance3D]
@@ -73,7 +73,7 @@ func _ready() -> void:
 	# Manually unload chunk, as most logic is unnecessary.
 	var visual_mode := get_load_mode(VISUAL, unload_mode)
 	var physics_mode := get_load_mode(PHYSICS, unload_mode)
-	_update_load_state(physics_mode, visual_mode, true)
+	_update_load_state(physics_mode, visual_mode)
 
 
 func setup() -> void:
@@ -115,44 +115,47 @@ func setup() -> void:
 	setup_finished.emit()
 
 
-func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL, force:=false) -> void:
+func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
 	var prev_physics_state := current_physics_state
 	var prev_visual_state := current_visual_state
-	current_physics_state = physics
-	current_visual_state = visual
+
+	if physics != LoadMode.IGNORE:
+		current_physics_state = physics
+	if visual != LoadMode.IGNORE:
+		current_visual_state = visual
 
 	# Skip logic if no changes are to be made
 	var ignore_both := false
-	if not force:
-		if current_physics_state == LoadMode.IGNORE or prev_physics_state == current_physics_state:
-			physics = LoadMode.IGNORE
-			ignore_both = true
-		if current_visual_state == LoadMode.IGNORE or  prev_visual_state == current_visual_state:
-			visual = LoadMode.IGNORE
-		else:
-			ignore_both = false
+	if prev_physics_state == current_physics_state:
+		physics = LoadMode.IGNORE
+		ignore_both = true
+	if prev_visual_state == current_visual_state:
+		visual = LoadMode.IGNORE
+	else:
+		ignore_both = false
 	
-	# Signals are still omitted, however
+	# Signals are still emitted, however
 	if ignore_both:
 		updated_load_state.emit(current_physics_state, current_visual_state)
 		return
 
 	# Update managed objects
-	var physics_loader := get_loader(PHYSICS, physics)
-	var visual_loader := get_loader(VISUAL, visual)
+	var physics_loader := get_loader(PHYSICS, prev_physics_state, current_physics_state)
+	var visual_loader := get_loader(VISUAL, prev_visual_state, current_visual_state)
 
-	for child in managed_objects + [loader]:
-		physics_loader.call(child)
-		visual_loader.call(child)
+	if physics_loader != NO_OP or visual_loader != NO_OP:
+		for child in managed_objects + [loader]:
+			physics_loader.call(child)
+			visual_loader.call(child)
 
 	# if visual LIMIT mode, only render on selected layers
-	if visual == LoadMode.PARTIAL:
+	if current_visual_state == LoadMode.PARTIAL and prev_visual_state != LoadMode.PARTIAL:
 		if len(_visual_instances) == 0:
 			_retrieve_visual_instances(true)
 		else:
 			for obj in _visual_instances:
 				obj.layers = limited_visual_layers
-	elif prev_visual_state == LoadMode.PARTIAL:
+	elif prev_visual_state == LoadMode.PARTIAL and current_physics_state != LoadMode.PARTIAL:
 		for i in len(_visual_instances):
 			_visual_instances[i].layers = _initial_visual_layers[i]
 
@@ -305,21 +308,26 @@ static func get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
 	return physics_mode
 
 
-static func get_loader(select: int, mode: LoadMode) -> Callable:
+static func get_loader(select: int, prev: LoadMode, next: LoadMode) -> Callable:
+	var pos_func: Callable
+	var neg_func: Callable
 	if select == PHYSICS:
-		match mode:
-			# Physics LIMIT and FULL modes are the same.
-			LoadMode.FULL,LoadMode.PARTIAL:
-				return func(obj): obj.process_mode = Node.PROCESS_MODE_INHERIT
-			LoadMode.NONE:
-				return func(obj): obj.process_mode = Node.PROCESS_MODE_DISABLED
-			LoadMode.IGNORE,_:
-				return func(obj): pass
-	match mode:
-		# Visual LIMIT mode starts the same as FULL, but has additional step later on.
-		LoadMode.FULL, LoadMode.PARTIAL:
-			return func(obj): obj.show()
-		LoadMode.NONE:
-			return func(obj): obj.hide()
-		LoadMode.IGNORE,_:
-			return func(obj): pass
+		pos_func = func(obj): obj.process_mode = Node.PROCESS_MODE_INHERIT
+		neg_func = func(obj): obj.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		pos_func = func(obj): obj.show()
+		neg_func = func(obj): obj.hide()
+
+	# At this stage, PARTIAL and FULL are the same for both visual and physics mode
+	if next == LoadMode.NONE:
+		if prev == LoadMode.NONE:
+			return NO_OP
+		# Next state is NONE, therefore unload
+		return neg_func
+	elif prev == LoadMode.NONE:
+		return pos_func
+
+	return NO_OP
+
+
+static func NO_OP(obj): pass

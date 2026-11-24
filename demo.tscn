@@ -39,6 +39,7 @@ size = Vector3(0.25, 4, 4)
 
 [node name="Chunk" parent="ChunkDemo" unique_id=345162937 instance=ExtResource("2_36gju")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -18.106)
+override_defaults = true
 
 [node name="PortalViewport" type="Node3D" parent="ChunkDemo/Chunk" unique_id=1399896621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 0)

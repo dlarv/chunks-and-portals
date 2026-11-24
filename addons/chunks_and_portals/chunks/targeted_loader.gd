@@ -88,14 +88,14 @@ func _update_target_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void
 			target.hide()
 	
 	# if visual LIMIT mode, only render on selected layers.
-	if visual == LoadMode.PARTIAL:
+	if visual == LoadMode.PARTIAL and not _was_limit_loaded_visual:
 		_was_limit_loaded_visual = true
 		if len(_visual_instances) == 0:
 			_retrieve_visual_instances(true)
 		else:
 			for obj in _visual_instances:
 				obj.layers = limited_visual_layers
-	elif _was_limit_loaded_visual:
+	elif _was_limit_loaded_visual and visual != LoadMode.PARTIAL:
 		_was_limit_loaded_visual = false
 		for i in len(_visual_instances):
 			_visual_instances[i].layers = _initial_visual_layers[i]
