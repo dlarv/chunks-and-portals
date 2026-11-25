@@ -3,8 +3,8 @@ extends Node
 class_name TargetedLoader
 ## Used to specifically load/unload a target object, based on linked Chunk's state. Good if target must be treated differently than other managed objects, but cannot simply be ignored.
 
-const UnloadMode := Chunk3D.UnloadMode
-const LoadMode := Chunk3D.LoadMode
+const UnloadMode := Chunk3D.ChunkState
+const LoadMode := Chunk3D.ChunkSubState
 
 ## Defaults to parent if not assigned.
 @export var target: Node

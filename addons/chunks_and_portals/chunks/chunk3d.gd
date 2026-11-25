@@ -10,14 +10,14 @@ signal loaded
 signal unloaded
 ## Fires when is neither fully loaded or fully unloaded
 signal partially_loaded
-signal updated_load_state(physics: LoadMode, visual: LoadMode)
+signal updated_load_state(physics: ChunkSubState, visual: ChunkSubState)
 
 const VISUAL := 0
 const PHYSICS := 1
 const VOLATILE_GROUP_TAG := "CHUNK_VOLATILE"
 
 ## Determines behavior of chunk when unloaded.
-enum UnloadMode { 
+enum ChunkState { 
 	UNLOAD_FULLY,  	## When unloaded, physics system is frozen and chunk is hidden.
 	UNLOAD_VISUAL,  ## Chunk is hidden, but physics system continues running.
 	UNLOAD_PHYSICS, ## Physics system is frozen, but Chunk continues to render.
@@ -28,7 +28,7 @@ enum UnloadMode {
 
 ## Determines behaviour when loading Chunk, either fully or partially.
 ## Applied independently to both visuals and physics.
-enum LoadMode { 
+enum ChunkSubState { 
 	NONE, 			## Fully hide | Disable process mode.
 	IGNORE, 		## Do not change state from current mode.
 	PARTIAL, 		## Partially load visuals/physics.
@@ -45,8 +45,8 @@ enum LoadMode {
 
 @export_group("Override Chunk Settings")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var override_defaults := false
-## When Chunk is unloaded, determines which state it should be. See UnloadMode for more info.
-@export var unload_mode: UnloadMode
+## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
+@export var unload_mode: ChunkState
 ## Objects which can fully load chunk when entering it
 @export_flags_3d_physics var transient_1_layers := 256
 ## Objects which only load physics when entering chunk
@@ -59,12 +59,12 @@ enum LoadMode {
 
 var loader: Node3D = null
 var is_loaded := false
-var current_physics_state := LoadMode.FULL
-var current_visual_state := LoadMode.FULL
+var current_physics_state := ChunkSubState.FULL
+var current_visual_state := ChunkSubState.FULL
 
 var _volatile_transforms: Array[Transform3D]
-var _visual_instances: Array[VisualInstance3D]
 var _initial_visual_layers: Array[int]
+var _visual_rids: Array[RID] = []
 
 
 func _ready() -> void:
@@ -117,22 +117,22 @@ func setup() -> void:
 	setup_finished.emit()
 
 
-func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
+func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
 	var prev_physics_state := current_physics_state
 	var prev_visual_state := current_visual_state
 
-	if physics != LoadMode.IGNORE:
+	if physics != ChunkSubState.IGNORE:
 		current_physics_state = physics
-	if visual != LoadMode.IGNORE:
+	if visual != ChunkSubState.IGNORE:
 		current_visual_state = visual
 
 	# Skip logic if no changes are to be made
 	var ignore_both := false
 	if prev_physics_state == current_physics_state:
-		physics = LoadMode.IGNORE
+		physics = ChunkSubState.IGNORE
 		ignore_both = true
 	if prev_visual_state == current_visual_state:
-		visual = LoadMode.IGNORE
+		visual = ChunkSubState.IGNORE
 	else:
 		ignore_both = false
 	
@@ -151,15 +151,16 @@ func _update_load_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
 			visual_loader.call(child)
 
 	# if visual LIMIT mode, only render on selected layers
-	if current_visual_state == LoadMode.PARTIAL and prev_visual_state != LoadMode.PARTIAL:
-		if len(_visual_instances) == 0:
+	if current_visual_state == ChunkSubState.PARTIAL and prev_visual_state != ChunkSubState.PARTIAL:
+		if len(_visual_rids) == 0:
 			_retrieve_visual_instances(true)
 		else:
-			for obj in _visual_instances:
-				obj.layers = limited_visual_layers
-	elif prev_visual_state == LoadMode.PARTIAL and current_physics_state != LoadMode.PARTIAL:
-		for i in len(_visual_instances):
-			_visual_instances[i].layers = _initial_visual_layers[i]
+			for rid in _visual_rids:
+				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
+
+	elif prev_visual_state == ChunkSubState.PARTIAL and current_physics_state != ChunkSubState.PARTIAL:
+		for i in len(_visual_rids):
+			RenderingServer.instance_set_layer_mask(_visual_rids[i], _initial_visual_layers[i])
 
 	updated_load_state.emit(current_physics_state, current_visual_state)
 
@@ -170,13 +171,13 @@ func fully_load() -> void:
 	loaded.emit()
 
 
-func unload(suppress_signal:=false, unload_mode_override:UnloadMode=-1) -> void:
+func unload(suppress_signal:=false, unload_mode_override:ChunkState=-1) -> void:
 	is_loaded = false
 
 	for i in len(volatile_objects):
 		volatile_objects[i].global_transform = _volatile_transforms[i]
 
-	if unload_mode_override < 0 or unload_mode_override > len(UnloadMode):
+	if unload_mode_override < 0 or unload_mode_override > len(ChunkState):
 		unload_mode_override = unload_mode
 
 	var visual_mode := get_load_mode(VISUAL, unload_mode_override)
@@ -187,9 +188,9 @@ func unload(suppress_signal:=false, unload_mode_override:UnloadMode=-1) -> void:
 		unloaded.emit()
 
 
-func partially_load(override:UnloadMode=-1) -> void:
+func partially_load(override:ChunkState=-1) -> void:
 	if override == -1:
-		_update_load_state(LoadMode.PARTIAL, LoadMode.PARTIAL)
+		_update_load_state(ChunkSubState.PARTIAL, ChunkSubState.PARTIAL)
 	else:
 		var visual_mode := get_load_mode(VISUAL, override)
 		var physics_mode := get_load_mode(PHYSICS, override)
@@ -228,7 +229,7 @@ func _on_body_entered(body: Node3D) -> void:
 		fully_load()
 	elif body.collision_layer & transient_2_layers and not is_loaded:
 		print("%s partially loaded" % name)
-		partially_load(UnloadMode.UNLOAD_VISUAL)
+		partially_load(ChunkState.UNLOAD_VISUAL)
 
 
 func _on_body_exited(body: Node3D) -> void:
@@ -242,27 +243,27 @@ func _on_body_exited(body: Node3D) -> void:
 		unload()
 
 
-func compare_state(mode: UnloadMode) -> bool:
+func compare_state(mode: ChunkState) -> bool:
 	match mode:
-		UnloadMode.UNLOAD_VISUAL:
-			return current_physics_state == LoadMode.FULL and current_visual_state == LoadMode.NONE
-		UnloadMode.UNLOAD_PHYSICS:
-			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.FULL
-		UnloadMode.PARTIAL_VISUAL:
-			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.PARTIAL
-		UnloadMode.PARTIAL_BOTH:
-			return current_physics_state == LoadMode.PARTIAL and current_visual_state == LoadMode.PARTIAL
-		UnloadMode.LOAD_FULLY:
-			return current_physics_state == LoadMode.FULL and current_visual_state == LoadMode.FULL
-		UnloadMode.UNLOAD_FULLY,_:
-			return current_physics_state == LoadMode.NONE and current_visual_state == LoadMode.NONE
+		ChunkState.UNLOAD_VISUAL:
+			return current_physics_state == ChunkSubState.FULL and current_visual_state == ChunkSubState.NONE
+		ChunkState.UNLOAD_PHYSICS:
+			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.FULL
+		ChunkState.PARTIAL_VISUAL:
+			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.PARTIAL
+		ChunkState.PARTIAL_BOTH:
+			return current_physics_state == ChunkSubState.PARTIAL and current_visual_state == ChunkSubState.PARTIAL
+		ChunkState.LOAD_FULLY:
+			return current_physics_state == ChunkSubState.FULL and current_visual_state == ChunkSubState.FULL
+		ChunkState.UNLOAD_FULLY,_:
+			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.NONE
 
 
 # Not the most efficient method, but will only be called on-demand by chunks who need it.
 # I would restrict this to the editor, but I'm worried I/the user will forget to call this method everytime they change something about the chunk.
 func _retrieve_visual_instances(update_layer_value:=false) -> void:
-	_visual_instances = []
 	_initial_visual_layers = []
+	_visual_rids = []
 	var children = []
 
 	# Ensure no ignored objects or their descendents are included.
@@ -281,46 +282,47 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	# Only include child if their direct parent isn't already included
 	for child: VisualInstance3D in children:
 		var parent := child.get_parent()
-		if not parent is VisualInstance3D or not parent in _visual_instances: 
+		if not parent is VisualInstance3D or not parent.get_instance() in _visual_rids: 
 			if limited_visual_mask > 0 and not child.layers & limited_visual_mask:
 				continue
 
-			_visual_instances.append(child)
+			var rid := child.get_instance()
 			_initial_visual_layers.append(child.layers)
+			_visual_rids.append(rid)
 
 			if update_layer_value:
-				child.layers = limited_visual_layers
+				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
 
 
-static func get_load_mode(select: int, mode: UnloadMode) -> LoadMode:
-	var visual_mode: LoadMode
-	var physics_mode: LoadMode
+static func get_load_mode(select: int, mode: ChunkState) -> ChunkSubState:
+	var visual_mode: ChunkSubState
+	var physics_mode: ChunkSubState
 	match mode:
-		UnloadMode.UNLOAD_VISUAL:
-			visual_mode = LoadMode.NONE
-			physics_mode = LoadMode.FULL
-		UnloadMode.UNLOAD_PHYSICS:
-			visual_mode = LoadMode.FULL
-			physics_mode = LoadMode.NONE
-		UnloadMode.PARTIAL_VISUAL:
-			visual_mode = LoadMode.PARTIAL
-			physics_mode = LoadMode.NONE
-		UnloadMode.PARTIAL_BOTH:
-			visual_mode = LoadMode.PARTIAL
-			physics_mode = LoadMode.PARTIAL
-		UnloadMode.LOAD_FULLY:
-			visual_mode = LoadMode.FULL
-			physics_mode = LoadMode.FULL
-		UnloadMode.UNLOAD_FULLY,_:
-			visual_mode = LoadMode.NONE
-			physics_mode = LoadMode.NONE
+		ChunkState.UNLOAD_VISUAL:
+			visual_mode = ChunkSubState.NONE
+			physics_mode = ChunkSubState.FULL
+		ChunkState.UNLOAD_PHYSICS:
+			visual_mode = ChunkSubState.FULL
+			physics_mode = ChunkSubState.NONE
+		ChunkState.PARTIAL_VISUAL:
+			visual_mode = ChunkSubState.PARTIAL
+			physics_mode = ChunkSubState.NONE
+		ChunkState.PARTIAL_BOTH:
+			visual_mode = ChunkSubState.PARTIAL
+			physics_mode = ChunkSubState.PARTIAL
+		ChunkState.LOAD_FULLY:
+			visual_mode = ChunkSubState.FULL
+			physics_mode = ChunkSubState.FULL
+		ChunkState.UNLOAD_FULLY,_:
+			visual_mode = ChunkSubState.NONE
+			physics_mode = ChunkSubState.NONE
 
 	if select == VISUAL:
 		return visual_mode
 	return physics_mode
 
 
-static func get_loader(select: int, prev: LoadMode, next: LoadMode) -> Callable:
+static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) -> Callable:
 	var pos_func: Callable
 	var neg_func: Callable
 	if select == PHYSICS:
@@ -331,12 +333,12 @@ static func get_loader(select: int, prev: LoadMode, next: LoadMode) -> Callable:
 		neg_func = func(obj): obj.hide()
 
 	# At this stage, PARTIAL and FULL are the same for both visual and physics mode
-	if next == LoadMode.NONE:
-		if prev == LoadMode.NONE:
+	if next == ChunkSubState.NONE:
+		if prev == ChunkSubState.NONE:
 			return NO_OP
 		# Next state is NONE, therefore unload
 		return neg_func
-	elif prev == LoadMode.NONE:
+	elif prev == ChunkSubState.NONE:
 		return pos_func
 
 	return NO_OP

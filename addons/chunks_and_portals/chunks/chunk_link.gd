@@ -3,7 +3,7 @@ extends Node
 class_name ChunkLink
 ## Update its target Chunk3D's load state when linked Chunk3Ds are loaded/unloaded.
 
-const UnloadMode := Chunk3D.UnloadMode
+const UnloadMode := Chunk3D.ChunkState
 const UPDATE_DELAY := 0.001
 
 @export var disabled := false
