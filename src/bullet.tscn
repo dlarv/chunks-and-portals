@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c15b2nq500riv"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_gb66q"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_gb66q"]
+radius = 0.1
+
+[node name="Bullet" type="RigidBody3D" unique_id=180993989]
+collision_layer = 515
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=824238993]
+mesh = SubResource("SphereMesh_gb66q")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1326806034]
+shape = SubResource("SphereShape3D_gb66q")

@@ -2,12 +2,17 @@
 
 [ext_resource type="Script" uid="uid://275scp4h71ib" path="res://addons/character_controller/controllers/standard_rb_controller.gd" id="1_onrkg"]
 [ext_resource type="Script" uid="uid://qk65wqodt4sh" path="res://addons/character_controller/extra_modules/orbital_camera_controller.gd" id="2_onrkg"]
+[ext_resource type="Script" uid="uid://b0vxc2nbll1aq" path="res://addons/character_controller/extra_modules/interactables/grabber.gd" id="3_ehvfd"]
+[ext_resource type="Script" uid="uid://crmj0b2vkeg8d" path="res://src/gun.gd" id="4_bktlc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0bhed"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_m0rpm"]
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ehvfd"]
+
 [node name="Player" type="RigidBody3D" unique_id=1398647459]
+collision_layer = 257
 axis_lock_angular_x = true
 axis_lock_angular_z = true
 can_sleep = false
@@ -19,7 +24,6 @@ move_left_action = "move_left"
 move_right_action = "move_right"
 move_up_action = "move_up"
 move_down_action = "move_down"
-ignore_rotation = false
 metadata/_custom_type_script = "uid://275scp4h71ib"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=532565105]
@@ -36,6 +40,7 @@ cull_mask = 1048551
 size = 0.001
 script = ExtResource("2_onrkg")
 target = NodePath("..")
+override_angular_lock = false
 free_cam_enabled = true
 camera_left_action = "cam_left"
 camera_right_action = "cam_right"
@@ -43,3 +48,19 @@ camera_up_action = "cam_up"
 camera_down_action = "cam_down"
 camera_pan_speed = Vector2(80, 30)
 metadata/_custom_type_script = "uid://qk65wqodt4sh"
+
+[node name="Grabber" type="Area3D" parent="." unique_id=960854101 node_paths=PackedStringArray("root")]
+script = ExtResource("3_ehvfd")
+root = NodePath("..")
+metadata/_custom_type_script = "uid://b0vxc2nbll1aq"
+
+[node name="Generic6DOFJoint3D" type="Generic6DOFJoint3D" parent="Grabber" unique_id=741726909]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Grabber" unique_id=2132932342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_ehvfd")
+
+[node name="Gun" type="Node3D" parent="." unique_id=1426369146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3035387, -0.9014123)
+script = ExtResource("4_bktlc")
+speed = 500.0

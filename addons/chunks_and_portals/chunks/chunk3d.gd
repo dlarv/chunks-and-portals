@@ -14,6 +14,7 @@ signal updated_load_state(physics: LoadMode, visual: LoadMode)
 
 const VISUAL := 0
 const PHYSICS := 1
+const VOLATILE_GROUP_TAG := "CHUNK_VOLATILE"
 
 ## Determines behavior of chunk when unloaded.
 enum UnloadMode { 
@@ -111,6 +112,7 @@ func setup() -> void:
 
 		if obj is CollisionObject3D:
 			obj.collision_layer |= transient_1_layers
+			obj.add_to_group(VOLATILE_GROUP_TAG)
 
 	setup_finished.emit()
 
@@ -221,13 +223,23 @@ func remove_object(node: Node) -> bool:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	print("%s loaded" % name)
-	fully_load()
+	if body.collision_layer & transient_1_layers:
+		print("%s loaded" % name)
+		fully_load()
+	elif body.collision_layer & transient_2_layers and not is_loaded:
+		print("%s partially loaded" % name)
+		partially_load(UnloadMode.UNLOAD_VISUAL)
 
 
 func _on_body_exited(body: Node3D) -> void:
-	print("%s unloaded" % name)
-	unload()
+	if body.is_in_group(VOLATILE_GROUP_TAG):
+		var idx := volatile_objects.find(body)
+		if idx > -1:
+			body.global_transform = _volatile_transforms[idx]
+
+	elif body.collision_layer & transient_1_layers:
+		print("%s unloaded" % name)
+		unload()
 
 
 func compare_state(mode: UnloadMode) -> bool:

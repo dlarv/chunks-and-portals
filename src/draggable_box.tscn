@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://ghjwiuh33ip"]
+
+[ext_resource type="Script" uid="uid://ch7n1cjy556v7" path="res://addons/character_controller/extra_modules/interactables/grabbable.gd" id="1_5ckg7"]
+[ext_resource type="Script" uid="uid://l7gvlh1m33i1" path="res://addons/character_controller/extra_modules/interactables/input_prompt_label.gd" id="2_ehm4e"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ehm4e"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wltlr"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_wltlr"]
+radius = 1.6651903
+
+[node name="Node3D" type="RigidBody3D" unique_id=720383952]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2042893153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_ehm4e")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2022235530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_wltlr")
+
+[node name="Grabbable" type="Area3D" parent="." unique_id=2058465152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("1_5ckg7")
+metadata/_custom_type_script = "uid://ch7n1cjy556v7"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Grabbable" unique_id=1934721055]
+shape = SubResource("SphereShape3D_wltlr")
+
+[node name="PromptLabel" type="Label3D" parent="Grabbable" unique_id=962678931 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1192274, 0)
+text = "Press Space "
+script = ExtResource("2_ehm4e")
+interactable = NodePath("..")
+idx = 1

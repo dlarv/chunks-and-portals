@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
 [ext_resource type="Script" uid="uid://gv0frurg1fls" path="res://addons/chunks_and_portals/chunks/chunk_link.gd" id="3_5d81k"]
 [ext_resource type="Script" uid="uid://did1xblmi80dw" path="res://addons/chunks_and_portals/chunks/targeted_loader.gd" id="4_kbs2k"]
+[ext_resource type="PackedScene" uid="uid://ghjwiuh33ip" path="res://src/draggable_box.tscn" id="5_q2yud"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vbm2"]
 albedo_color = Color(1, 0, 0, 1)
@@ -22,9 +23,10 @@ albedo_color = Color(1, 1, 0, 1)
 
 [node name="ChunkTest" type="Node3D" unique_id=160112754]
 
-[node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
+[node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects", "volatile_objects") instance=ExtResource("1_7bspe")]
 collision_mask = 0
 ignored_objects = [NodePath("RoomSync")]
+volatile_objects = [NodePath("Box"), NodePath("Box2")]
 limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
@@ -71,6 +73,12 @@ linked_chunk = NodePath("../..")
 limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
+
+[node name="Box" parent="Room" unique_id=720383952 instance=ExtResource("5_q2yud")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8659523, 0, -2.7796977)
+
+[node name="Box2" parent="Room" unique_id=1760836750 instance=ExtResource("5_q2yud")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8659523, 1.4223565, -2.7796977)
 
 [node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
@@ -223,3 +231,4 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 [node name="Player" parent="." unique_id=1398647459 instance=ExtResource("3_4vbm2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4547681, 0, -1.0910027)
 collision_layer = 259
+ignore_rotation = false

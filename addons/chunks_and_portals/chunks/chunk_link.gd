@@ -65,13 +65,13 @@ func _on_timer_timeout() -> void:
 	# If target chunk was loaded, no further action needed.
 	if target_chunk.is_loaded: return
 
-	var start := Time.get_ticks_usec()
+	# var start := Time.get_ticks_usec()
 	# If any linked chunks are loaded, become/stay partially loaded.
 	for chunk in linked_chunks:
 		if chunk.is_loaded:
 			_partially_load_chunk()
-			var end := Time.get_ticks_usec()
-			print("%s: %d" % [target_chunk.name, end - start])
+			# var end := Time.get_ticks_usec()
+			# print("%s: %d" % [target_chunk.name, end - start])
 			return
 
 
