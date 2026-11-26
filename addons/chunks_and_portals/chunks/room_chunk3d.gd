@@ -1,6 +1,8 @@
 extends Chunk3D
 class_name RoomChunk3D
-## Loads the room the player is currently in
+## Loads the room the player is currently in.
+##
+## A room, floating in a void, usually connected to other rooms by Portals.
 
 ## Objects which can fully load chunk when entering it
 @export_flags_3d_physics var transient_1_layers := 256
@@ -23,10 +25,10 @@ func setup() -> void:
 	super.setup()
 
 
-func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
+func _update_state(next_state:=ChunkState.LOAD_FULLY) -> void:
 	var prev_visual_state := current_visual_state
 	var prev_physics_state := current_physics_state
-	super._update_load_state(physics, visual)
+	super._update_state(next_state)
 
 	# if visual LIMIT mode, only render on selected layers
 	if current_visual_state == ChunkSubState.PARTIAL and prev_visual_state != ChunkSubState.PARTIAL:
@@ -51,7 +53,8 @@ func _on_chunk_entered(body: Node3D) -> void:
 		if not is_loaded:
 			partially_load()
 
-	body_entered_chunk.emit(body, current_physics_state, current_visual_state)
+	body_entered_chunk.emit(body, current_state)
+
 
 func _on_chunk_exited(body: Node3D) -> void:
 	if body.collision_layer & transient_1_layers:
@@ -59,4 +62,4 @@ func _on_chunk_exited(body: Node3D) -> void:
 	elif body.collision_layer & transient_2_layers:
 		remove_object(body)
 	
-	body_exited_chunk.emit(body, current_physics_state, current_visual_state)
+	body_exited_chunk.emit(body, current_state)

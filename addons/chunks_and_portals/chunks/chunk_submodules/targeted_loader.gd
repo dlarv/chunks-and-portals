@@ -3,8 +3,8 @@ extends Node
 class_name TargetedLoader
 ## Used to specifically load/unload a target object, based on linked Chunk's state. Good if target must be treated differently than other managed objects, but cannot simply be ignored.
 
-const UnloadMode := Chunk3D.ChunkState
-const LoadMode := Chunk3D.ChunkSubState
+const ChunkState := Chunk3D.ChunkState
+const ChunkSubState := Chunk3D.ChunkSubState
 
 ## Defaults to parent if not assigned.
 @export var target: Node
@@ -12,9 +12,9 @@ const LoadMode := Chunk3D.ChunkSubState
 @export var linked_chunk: Chunk3D
 
 @export_category("Override Chunk Settings")
-@export var load_mode := UnloadMode.LOAD_FULLY
-@export var partial_load_mode := UnloadMode.PARTIAL_BOTH
-@export var unload_mode := UnloadMode.UNLOAD_FULLY
+@export var load_mode := ChunkState.LOAD_FULLY
+@export var partial_load_mode := ChunkState.PARTIAL_BOTH
+@export var unload_mode := ChunkState.UNLOAD_FULLY
 ## If chunk's visuals are partially unloaded, all VisualInstance3Ds will be changed to only render on these layers.
 ## Once chunk is fully loaded/unloaded, render layers will be reverted to original values.
 @export_flags_3d_render var limited_visual_layers := 2
@@ -68,34 +68,34 @@ func _ready():
 	_on_chunk_updated(unload_mode)
 
 
-func _on_chunk_updated(mode: UnloadMode) -> void:
-	var visual_mode := Chunk3D.get_load_mode(Chunk3D.VISUAL, mode)
-	var physics_mode := Chunk3D.get_load_mode(Chunk3D.PHYSICS, mode)
+func _on_chunk_updated(mode: ChunkState) -> void:
+	var visual_mode := Chunk3D.get_sub_state(Chunk3D.VISUAL, mode)
+	var physics_mode := Chunk3D.get_sub_state(Chunk3D.PHYSICS, mode)
 	_update_target_state(physics_mode, visual_mode)
 
 
-func _update_target_state(physics:=LoadMode.FULL, visual:=LoadMode.FULL) -> void:
+func _update_target_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
 	match physics:
-		LoadMode.FULL,LoadMode.PARTIAL:
+		ChunkSubState.FULL,ChunkSubState.PARTIAL:
 			target.process_mode = Node.PROCESS_MODE_INHERIT
-		LoadMode.NONE:
+		ChunkSubState.NONE:
 			target.process_mode = Node.PROCESS_MODE_DISABLED
 
 	match visual:
-		LoadMode.FULL, LoadMode.PARTIAL:
+		ChunkSubState.FULL, ChunkSubState.PARTIAL:
 			target.show()
-		LoadMode.NONE:
+		ChunkSubState.NONE:
 			target.hide()
 	
 	# if visual LIMIT mode, only render on selected layers.
-	if visual == LoadMode.PARTIAL and not _was_limit_loaded_visual:
+	if visual == ChunkSubState.PARTIAL and not _was_limit_loaded_visual:
 		_was_limit_loaded_visual = true
 		if len(_visual_instances) == 0:
 			_retrieve_visual_instances(true)
 		else:
 			for obj in _visual_instances:
 				obj.layers = limited_visual_layers
-	elif _was_limit_loaded_visual and visual != LoadMode.PARTIAL:
+	elif _was_limit_loaded_visual and visual != ChunkSubState.PARTIAL:
 		_was_limit_loaded_visual = false
 		for i in len(_visual_instances):
 			_visual_instances[i].layers = _initial_visual_layers[i]

@@ -1,49 +1,48 @@
 @tool
 extends Area3D
 class_name Chunk3D
-## Load/unload Nodes based on player proximity.
+## Base class for loading/unloading Nodes based on whether player is within CollisionShape3D.
 ## 
-## Defines an area which, when entered by player or similar entity, will become active. Can independently control both physics (using process_mode) or visuals (setting visiblity and/or render layer). Visuals can also be fully or partially loaded/unloaded (Trying to partially load physics will result in same behavior as fully loading).
+## Defines an area which, when entered by player or similar entity, will become active. Can independently control both physics (using process_mode) or visuals (setting visiblity and/or render layer). 
+## 
+## Also provides support for partial loading (e.g. rendering layer only on specific render layers), but this functionality is not provided inside the base class. Please inherit from Chunk3D to implement more specific behavior.
 
+## Emitted after setup if fully completed.
 signal setup_finished
+## Emitted when Chunk is loaded using Chunk3D.load().
 signal loaded
+## Emitted when Chunk is unloaded using Chunk3D.unload().
 signal unloaded
-## Fires when is neither fully loaded or fully unloaded
+## Emitted when either visual or physics are partially loaded.
 signal partially_loaded
-signal updated_load_state(physics: ChunkSubState, visual: ChunkSubState)
-signal body_entered_chunk(body: Node3D, physics_state: ChunkSubState, visual_state: ChunkSubState)
-signal body_exited_chunk(body: Node3D, physics_state: ChunkSubState, visual_state: ChunkSubState)
+## Emitted whenever state is modified, regardless of call method.
+signal chunk_state_updated(new_state: ChunkState)
+## Emitted when body enters CollisionShape3D.
+signal body_entered_chunk(body: Node3D, new_state: ChunkState)
+## Emitted when body exits CollisionShape3D.
+signal body_exited_chunk(body: Node3D, new_state: ChunkState)
 
 const VISUAL := 0
 const PHYSICS := 1
 
 ## Determines behavior of chunk when unloaded.
+## Can be used as a bitmap. High nybble encode physics state, lower encode visual.
 enum ChunkState { 
-	UNLOAD_FULLY,  	## When unloaded, physics system is frozen and chunk is hidden.
-	UNLOAD_VISUAL,  ## Chunk is hidden, but physics system continues running.
-	UNLOAD_PHYSICS, ## Physics system is frozen, but Chunk continues to render.
-	PARTIAL_VISUAL, ## Chunk physics is frozen and chunk is only rendered on limited visual layers.
-	PARTIAL_BOTH, 	## Like LIMIT_VISUAL, but physics isn't frozen.
-	LOAD_FULLY,		## Chunk will be fully loaded at all times.
+	UNLOAD_FULLY = 0x00,   ## When unloaded, physics system is frozen and chunk is hidden.
+	UNLOAD_VISUAL = 0x20,  ## Chunk is hidden, but physics system continues running.
+	UNLOAD_PHYSICS = 0x02, ## Physics system is frozen, but Chunk continues to render.
+	PARTIAL_VISUAL = 0x01, ## Chunk physics is frozen and chunk is only rendered on limited visual layers.
+	PARTIAL_BOTH = 0x11,   ## Like LIMIT_VISUAL, but physics isn't frozen.
+	LOAD_FULLY = 0x22,	   ## Chunk will be fully loaded at all times.
 }
 
 ## Determines behaviour when loading Chunk, either fully or partially.
 ## Applied independently to both visuals and physics.
 enum ChunkSubState { 
-	NONE, 			## Fully hide | Disable process mode.
-	IGNORE, 		## Do not change state from current mode.
-	PARTIAL, 		## Partially load visuals/physics.
-	FULL 			## Fully Show | Enable process mode.
-}
-
-## Used in a bitmap to determine how transient object should be used when loading/unloading Chunk.
-enum EntityMode {
-	MANAGED = 1, 		## If true, reparent object to Loader.
-	FULLY_LOAD = 2,		## If true, calls fully_load().
-	AFFECT_PHYSICS = 4, ## If true, consider next bit when loading physics. Else, use ChunkSubState.IGNORE.
-	FULL_PHYSICS = 8, 	## If true, use ChunkSubState.FULL when loading physics. Else, use ChunkSubState.PARTIAL.
-	AFFECT_VISUAL = 16, ## If true, consider next bit when loading visual. Else, use ChunkSubState.IGNORE.
-	FULL_VISUAL = 32,	## If true, use ChunkSubState.FULL when loading visual. Else, use ChunkSubState.PARTIAL.
+	NONE = 0, 			## Fully hide | Disable process mode.
+	PARTIAL = 1, 		## Partially load visuals/physics.
+	FULL = 2,			## Fully Show | Enable process mode.
+	IGNORE = 3, 		## Do not change state from current mode.
 }
 
 ## Objects which should not be loaded/unloaded by Chunk.
@@ -51,26 +50,33 @@ enum EntityMode {
 ## Whitelist for objects that should be loaded/unloaded by Chunk, but otherwise wouldn't be.
 ## e.g. objects which are not child of Chunk.
 @export var managed_objects: Array[Node]
-
-@export_group("Override Chunk Settings")
-@export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var override_defaults := false
 ## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
 @export var unload_mode: ChunkState
 
 var loader: Node3D = null
 var is_loaded := false
-var current_physics_state := ChunkSubState.FULL
-var current_visual_state := ChunkSubState.FULL
+var current_state := ChunkState.LOAD_FULLY
+var current_physics_state: ChunkSubState:
+	get:
+		return (current_state >> 4)
+	set(val):
+		current_state = (current_state & 0x0F) + (val << 4)
+var current_visual_state: ChunkSubState:
+	get:
+		return current_state & 0x0F
+	set(val):
+		current_state = (current_state & 0xF0) + val
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
 	setup()
+
 	# Manually unload chunk, as most logic is unnecessary.
-	var visual_mode := get_load_mode(VISUAL, unload_mode)
-	var physics_mode := get_load_mode(PHYSICS, unload_mode)
-	_update_load_state(physics_mode, visual_mode)
+	# var visual_mode := get_sub_state(VISUAL, unload_mode)
+	# var physics_mode := get_sub_state(PHYSICS, unload_mode)
+	_update_state(unload_mode)
 
 
 func setup() -> void:
@@ -100,28 +106,19 @@ func setup() -> void:
 	setup_finished.emit()
 
 
-func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
+## Executes logic to modify managed_object states.
+func _update_state(next_state:=ChunkState.LOAD_FULLY) -> void:
+	# Preserve previous state for later logic.
 	var prev_physics_state := current_physics_state
 	var prev_visual_state := current_visual_state
+	var prev_state := current_state
 
-	if physics != ChunkSubState.IGNORE:
-		current_physics_state = physics
-	if visual != ChunkSubState.IGNORE:
-		current_visual_state = visual
+	# Only update current state if not IGNORE.
+	_modify_chunk_state(next_state)
 
 	# Skip logic if no changes are to be made
-	var ignore_both := false
-	if prev_physics_state == current_physics_state:
-		physics = ChunkSubState.IGNORE
-		ignore_both = true
-	if prev_visual_state == current_visual_state:
-		visual = ChunkSubState.IGNORE
-	else:
-		ignore_both = false
-	
-	# Signals are still emitted, however
-	if ignore_both:
-		updated_load_state.emit(current_physics_state, current_visual_state)
+	# After _modify_chunk_state() call, since that will account for any ChunkSubState.IGNORE values provided.
+	if prev_state == current_state:
 		return
 
 	# Update managed objects
@@ -133,40 +130,56 @@ func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL)
 			physics_loader.call(child)
 			visual_loader.call(child)
 
-	updated_load_state.emit(current_physics_state, current_visual_state)
+	chunk_state_updated.emit(current_state)
 
 
-func fully_load() -> void:
-	_update_load_state()
-	is_loaded = true
+## Updates current_state components only if next_state isn't IGNORE.
+func _modify_chunk_state(next_state: ChunkState) -> void:
+	var physics := next_state >> 4
+	var visual := next_state & 0x0F
+	if physics != ChunkSubState.IGNORE:
+		current_physics_state = physics
+	if visual != ChunkSubState.IGNORE:
+		current_visual_state = visual
+
+	is_loaded = current_state == ChunkState.LOAD_FULLY
+
+
+## Fully loads both physics and visual components of Chunk, then emits loaded signal.
+## If unload_mode_override is provided, Chunk state will be changed to that.
+func fully_load(load_mode_override:ChunkState=-1) -> void:
+	if load_mode_override == -1:
+		load_mode_override = ChunkState.LOAD_FULLY
+	_update_state(load_mode_override)
 	loaded.emit()
 
 
+## Unloads one or both components of Chunk, then emits unloaded signal.
+## If unload_mode_override is provided, Chunk state will be changed to that.
 func unload(suppress_signal:=false, unload_mode_override:ChunkState=-1) -> void:
 	is_loaded = false
 
 	if unload_mode_override < 0 or unload_mode_override > len(ChunkState):
 		unload_mode_override = unload_mode
 
-	var visual_mode := get_load_mode(VISUAL, unload_mode_override)
-	var physics_mode := get_load_mode(PHYSICS, unload_mode_override)
-	_update_load_state(physics_mode, visual_mode)
+	_update_state(unload_mode_override)
 
 	if not suppress_signal:
 		unloaded.emit()
 
 
+## Partially loads one or both components of Chunk.
+## If unload_mode_override is provided, Chunk state will be changed to that.
 func partially_load(override:ChunkState=-1) -> void:
 	if override == -1:
-		_update_load_state(ChunkSubState.PARTIAL, ChunkSubState.PARTIAL)
-	else:
-		var visual_mode := get_load_mode(VISUAL, override)
-		var physics_mode := get_load_mode(PHYSICS, override)
-		_update_load_state(physics_mode, visual_mode)
+		override = ChunkState.PARTIAL_BOTH
 
+	_update_state(override)
 	partially_loaded.emit()
 
 
+## Add an object to this array's whitelist.
+## Returns true if object wasn't previously managed by Chunk, but now is.
 func add_object(node: Node) -> bool:
 	if not node in managed_objects:
 		print("Added to %s" % name)
@@ -175,6 +188,8 @@ func add_object(node: Node) -> bool:
 	return false
 
 
+## Remove an object to this array's whitelist. 
+## Returns true if object was previously managed by Chunk and no longer is.
 func remove_object(node: Node) -> bool:
 	var idx := managed_objects.find(node)
 	if idx > -1:
@@ -184,7 +199,8 @@ func remove_object(node: Node) -> bool:
 	return false
 
 
-## Remove object from managed nodes. Returns true if object was previously managed by Chunk.
+## Remove object from managed nodes. 
+## Returns true if object was previously managed by Chunk and no longer is.
 func ignore_object(node: Node) -> bool:
 	if node in ignored_objects:
 		return false
@@ -208,28 +224,18 @@ func ignore_object(node: Node) -> bool:
 	return false
 
 
+## Called when object enters CollisionShape3D.
+## Override to provide custom logic.
 func _on_chunk_entered(body: Node3D) -> void:
-	body_entered_chunk.emit(body, current_physics_state, current_visual_state)
+	body_entered_chunk.emit(body, current_state)
+	fully_load()
 
 
+## Called when object exits CollisionShape3D.
+## Override to provide custom logic.
 func _on_chunk_exited(body: Node3D) -> void:
-	body_exited_chunk.emit(body, current_physics_state, current_visual_state)
-
-
-func is_in_state(mode: ChunkState) -> bool:
-	match mode:
-		ChunkState.UNLOAD_VISUAL:
-			return current_physics_state == ChunkSubState.FULL and current_visual_state == ChunkSubState.NONE
-		ChunkState.UNLOAD_PHYSICS:
-			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.FULL
-		ChunkState.PARTIAL_VISUAL:
-			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.PARTIAL
-		ChunkState.PARTIAL_BOTH:
-			return current_physics_state == ChunkSubState.PARTIAL and current_visual_state == ChunkSubState.PARTIAL
-		ChunkState.LOAD_FULLY:
-			return current_physics_state == ChunkSubState.FULL and current_visual_state == ChunkSubState.FULL
-		ChunkState.UNLOAD_FULLY,_:
-			return current_physics_state == ChunkSubState.NONE and current_visual_state == ChunkSubState.NONE
+	body_exited_chunk.emit(body, current_state)
+	unload()
 
 
 # Not the most efficient method, but will only be called on-demand by chunks who need it.
@@ -265,35 +271,15 @@ func _retrieve_visual_instances(mask: int, rids: Array, layers: Array, override_
 				RenderingServer.instance_set_layer_mask(rid, override_layer)
 
 
-static func get_load_mode(select: int, mode: ChunkState) -> ChunkSubState:
-	var visual_mode: ChunkSubState
-	var physics_mode: ChunkSubState
-	match mode:
-		ChunkState.UNLOAD_VISUAL:
-			visual_mode = ChunkSubState.NONE
-			physics_mode = ChunkSubState.FULL
-		ChunkState.UNLOAD_PHYSICS:
-			visual_mode = ChunkSubState.FULL
-			physics_mode = ChunkSubState.NONE
-		ChunkState.PARTIAL_VISUAL:
-			visual_mode = ChunkSubState.PARTIAL
-			physics_mode = ChunkSubState.NONE
-		ChunkState.PARTIAL_BOTH:
-			visual_mode = ChunkSubState.PARTIAL
-			physics_mode = ChunkSubState.PARTIAL
-		ChunkState.LOAD_FULLY:
-			visual_mode = ChunkSubState.FULL
-			physics_mode = ChunkSubState.FULL
-		ChunkState.UNLOAD_FULLY,_:
-			visual_mode = ChunkSubState.NONE
-			physics_mode = ChunkSubState.NONE
-
+## Converts ChunkState into ChunkSubState.
+## select: should be either Chunk3D.VISUAL or Chunk3D.PHYSICS.
+static func get_sub_state(select: int, mode: ChunkState) -> ChunkSubState:
 	if select == VISUAL:
-		return visual_mode
-	return physics_mode
+		return mode & 0x0F
+	return mode >> 4
 
 
-## Returns a Callable that is applied to every managed node
+## Returns a Callable that is applied to every managed node.
 static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) -> Callable:
 	var pos_func: Callable
 	var neg_func: Callable
@@ -316,4 +302,5 @@ static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) ->
 	return NO_OP
 
 
+## Returned by Chunk3D.get_loader() when substate is IGNORE.
 static func NO_OP(obj): pass

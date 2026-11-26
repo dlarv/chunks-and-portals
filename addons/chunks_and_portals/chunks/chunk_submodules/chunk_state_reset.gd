@@ -2,6 +2,7 @@ extends Node
 class_name ChunkStateReset
 ## Returns targeted objects to their initial transforms when targeted Chunk is reset
 
+const ChunkState := Chunk3D.ChunkState
 const ChunkSubState := Chunk3D.ChunkSubState
 
 @export var entities: Array[Node3D]
@@ -20,15 +21,14 @@ func _ready() -> void:
 
 	chunk.ignore_object(self)
 	
-	# chunk.body_entered_chunk.connect(_on_body_entered_chunk)
 	chunk.body_exited_chunk.connect(_on_body_exited_chunk)
 
 	for entity in entities:
 		_initial_transforms.append(entity.global_transform)
 
 
-func _on_body_exited_chunk(body: Node3D, physics_state: ChunkSubState, visual_state: ChunkSubState) -> void:
-	if physics_state != ChunkSubState.NONE:
+func _on_body_exited_chunk(body: Node3D, new_state: ChunkState) -> void:
+	if Chunk3D.get_sub_state(Chunk3D.PHYSICS, new_state) != ChunkSubState.NONE:
 		return
 
 	for i in len(entities):

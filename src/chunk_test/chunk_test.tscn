@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
 [ext_resource type="Script" uid="uid://gv0frurg1fls" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_link.gd" id="3_5d81k"]
 [ext_resource type="Script" uid="uid://did1xblmi80dw" path="res://addons/chunks_and_portals/chunks/chunk_submodules/targeted_loader.gd" id="4_kbs2k"]
-[ext_resource type="Script" uid="uid://deetmx35qg6le" path="res://addons/chunks_and_portals/chunks/chunk_submodules/state_reset.gd" id="5_of5rx"]
+[ext_resource type="Script" uid="uid://deetmx35qg6le" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_state_reset.gd" id="5_of5rx"]
 [ext_resource type="PackedScene" uid="uid://ghjwiuh33ip" path="res://src/draggable_box.tscn" id="6_gpeb5"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_of5rx"]
@@ -26,13 +26,12 @@ albedo_color = Color(1, 1, 0, 1)
 
 [node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 collision_mask = 0
-limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
 linked_chunks = [NodePath("../../Room2"), NodePath("../../Room4")]
-load_mode = 3
+load_mode = 17
 metadata/_custom_type_script = "uid://gv0frurg1fls"
 
 [node name="Portal" type="Node3D" parent="Room" unique_id=125905342 node_paths=PackedStringArray("link")]
@@ -88,13 +87,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6461544, 0.9999995, -2.5697
 
 [node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
-limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
 
 [node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
 linked_chunks = [NodePath("../../Room"), NodePath("../../Room3")]
-load_mode = 4
+load_mode = 17
 metadata/_custom_type_script = "uid://gv0frurg1fls"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room2" unique_id=390868712]
@@ -139,13 +137,12 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 
 [node name="Room3" parent="." unique_id=1368763255 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.647867, 0, -24)
-limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
 
 [node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
 linked_chunks = [NodePath("../../Room2"), NodePath("../../Room4")]
-load_mode = 4
+load_mode = 17
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room3" unique_id=1519551197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
@@ -188,13 +185,12 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 
 [node name="Room4" parent="." unique_id=2122178957 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.023804, 0, -31.49084)
-limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
 
 [node name="RoomSync" type="Node" parent="Room4" unique_id=421667490 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
 linked_chunks = [NodePath("../../Room3"), NodePath("../../Room")]
-load_mode = 4
+load_mode = 17
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room4" unique_id=737951356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
@@ -238,4 +234,3 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 [node name="Player" parent="." unique_id=1398647459 instance=ExtResource("3_4vbm2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4547681, 0, -1.0910027)
 collision_layer = 259
-ignore_rotation = false

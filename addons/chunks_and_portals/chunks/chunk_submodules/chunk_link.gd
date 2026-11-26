@@ -3,7 +3,7 @@ extends Node
 class_name ChunkLink
 ## Update its target Chunk3D's load state when linked Chunk3Ds are loaded/unloaded.
 
-const UnloadMode := Chunk3D.ChunkState
+const ChunkState := Chunk3D.ChunkState
 const UPDATE_DELAY := 0.001
 
 @export var disabled := false
@@ -11,7 +11,7 @@ const UPDATE_DELAY := 0.001
 ## If null, defaults to ChunkLink's parent
 @export var target_chunk: Chunk3D
 ## State target_chunk should be in when linked target_chunk is loaded
-@export var load_mode: UnloadMode
+@export var load_mode: ChunkState
 
 var is_chunk_loaded: bool:
 	get:
@@ -53,7 +53,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 
 func _partially_load_chunk() -> void:
-	if target_chunk.is_in_state(load_mode): return
+	if target_chunk.current_state == load_mode: return
 	target_chunk.partially_load(load_mode)
 
 
