@@ -24,6 +24,7 @@ move_left_action = "move_left"
 move_right_action = "move_right"
 move_up_action = "move_up"
 move_down_action = "move_down"
+ignore_rotation = false
 metadata/_custom_type_script = "uid://275scp4h71ib"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=532565105]
@@ -63,4 +64,4 @@ shape = SubResource("CapsuleShape3D_ehvfd")
 [node name="Gun" type="Node3D" parent="." unique_id=1426369146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3035387, -0.9014123)
 script = ExtResource("4_bktlc")
-speed = 500.0
+speed = 5000.0

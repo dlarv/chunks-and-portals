@@ -43,8 +43,6 @@ func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL)
 
 
 func _on_chunk_entered(body: Node3D) -> void:
-	super._on_chunk_entered(body)
-
 	if body.collision_layer & transient_1_layers and not is_loaded:
 		fully_load()
 	elif body.collision_layer & transient_2_layers:
@@ -53,11 +51,12 @@ func _on_chunk_entered(body: Node3D) -> void:
 		if not is_loaded:
 			partially_load()
 
+	body_entered_chunk.emit(body, current_physics_state, current_visual_state)
 
 func _on_chunk_exited(body: Node3D) -> void:
-	super._on_chunk_exited(body)
-
 	if body.collision_layer & transient_1_layers:
 		unload()
 	elif body.collision_layer & transient_2_layers:
 		remove_object(body)
+	
+	body_exited_chunk.emit(body, current_physics_state, current_visual_state)

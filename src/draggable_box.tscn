@@ -11,6 +11,9 @@
 radius = 1.6651903
 
 [node name="Node3D" type="RigidBody3D" unique_id=720383952]
+collision_layer = 3
+collision_mask = 3
+mass = 0.1
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2042893153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

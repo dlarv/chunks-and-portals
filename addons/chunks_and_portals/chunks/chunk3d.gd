@@ -11,8 +11,8 @@ signal unloaded
 ## Fires when is neither fully loaded or fully unloaded
 signal partially_loaded
 signal updated_load_state(physics: ChunkSubState, visual: ChunkSubState)
-signal body_entered_chunk(body: Node3D)
-signal body_exited_chunk(body: Node3D)
+signal body_entered_chunk(body: Node3D, physics_state: ChunkSubState, visual_state: ChunkSubState)
+signal body_exited_chunk(body: Node3D, physics_state: ChunkSubState, visual_state: ChunkSubState)
 
 const VISUAL := 0
 const PHYSICS := 1
@@ -129,7 +129,6 @@ func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL)
 	var visual_loader := get_loader(VISUAL, prev_visual_state, current_visual_state)
 
 	if physics_loader != NO_OP or visual_loader != NO_OP:
-		print("HERE")
 		for child in managed_objects + [loader]:
 			physics_loader.call(child)
 			visual_loader.call(child)
@@ -210,11 +209,11 @@ func ignore_object(node: Node) -> bool:
 
 
 func _on_chunk_entered(body: Node3D) -> void:
-	body_entered_chunk.emit(body)
+	body_entered_chunk.emit(body, current_physics_state, current_visual_state)
 
 
 func _on_chunk_exited(body: Node3D) -> void:
-	body_exited_chunk.emit(body)
+	body_exited_chunk.emit(body, current_physics_state, current_visual_state)
 
 
 func is_in_state(mode: ChunkState) -> bool:
