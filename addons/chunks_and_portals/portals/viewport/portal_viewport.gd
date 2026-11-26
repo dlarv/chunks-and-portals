@@ -13,6 +13,7 @@ const PortalMaterial := preload("uid://bech1jwwbgeoy")
 			camera.cull_mask = ~layers
 		if mesh_instance:
 			mesh_instance.layers = layers	
+@export var use_chunk_link := true
 
 var viewport: SubViewport
 var camera_origin: Node3D
@@ -74,6 +75,10 @@ func _ready() -> void:
 		set_viewport_texture(link.viewport.get_texture())
 	else:
 		mesh_instance.hide()
+
+	if use_chunk_link:
+		var chunk_link := PortalChunkLink.new()
+		add_child(chunk_link)
 
 
 func _process(delta: float) -> void:

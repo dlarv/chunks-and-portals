@@ -15,6 +15,7 @@ signal link_updated(link: Portal)
 @export_group("Viewport")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_viewport := true
 @export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var viewport_render_layers := 2
+@export var use_chunk_link := true
 
 @export_group("Displacer")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
@@ -57,6 +58,7 @@ func init_viewport() -> void:
 	viewport.link = link.get_portal_viewport()
 	viewport.size = size
 	viewport.layers = viewport_render_layers
+	viewport.use_chunk_link = use_chunk_link
 
 
 func init_displacer() -> void:
