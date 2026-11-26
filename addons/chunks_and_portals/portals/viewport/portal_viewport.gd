@@ -5,7 +5,9 @@ class_name PortalViewport
 const PortalMaterial := preload("uid://bech1jwwbgeoy")
 
 @export var link: PortalViewport: set = set_link
-@export var size: Vector3: set = set_mesh_size
+@export var size: Vector3 
+## If left null, MeshInstance3D will be created at runtime.
+@export var mesh_instance: MeshInstance3D
 @export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var layers := 2:
 	set(val):
 		layers = val
@@ -19,7 +21,6 @@ var viewport: SubViewport
 var camera_origin: Node3D
 var camera: Camera3D
 var relative_player: Marker3D
-var mesh_instance: MeshInstance3D
 var notifier: VisibleOnScreenNotifier3D
 
 var is_on_screen: bool:
@@ -30,26 +31,11 @@ var _viewport_texture: ShaderMaterial
 var _ignore_notifier := false
 
 
-func _init(vp:PortalViewport=null) -> void:
-	if vp != null:
-		link = vp
-
+func _init(mesh_instance_override:MeshInstance3D=null) -> void:
 	_viewport_texture = PortalMaterial.duplicate()
-
-	mesh_instance = MeshInstance3D.new()
-	add_child(mesh_instance)
-	mesh_instance.layers = layers
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh_instance.extra_cull_margin = 16_384
-	mesh_instance.material_override = _viewport_texture
 
 	notifier = VisibleOnScreenNotifier3D.new()
 	notifier.layers = layers
-	mesh_instance.add_child(notifier)
-
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh_instance.mesh = mesh
 
 	viewport = SubViewport.new()
 	add_child(viewport)
@@ -60,22 +46,44 @@ func _init(vp:PortalViewport=null) -> void:
 
 	camera = Camera3D.new()
 	camera_origin.add_child(camera)
-	# camera.set_cull_mask_value(layers, false)
 	camera.cull_mask = ~layers
 
 	relative_player = Marker3D.new()
 	camera_origin.add_child(relative_player)
+
+	if mesh_instance_override != null:
+		mesh_instance = mesh_instance_override
+
+
+func _enter_tree() -> void:
+	if mesh_instance == null:
+		mesh_instance = MeshInstance3D.new()
+		add_child(mesh_instance)
+
+	mesh_instance.add_child(notifier)
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	camera_origin.global_transform = global_transform
 
+	# Complete init for MeshInstance3D
+	if mesh_instance.mesh == null:
+		mesh_instance.mesh = BoxMesh.new()
+		mesh_instance.mesh.size = size
+
+	mesh_instance.material_override = _viewport_texture
+	mesh_instance.layers = layers
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.extra_cull_margin = 16_384
+
+	# Connect to link
 	if link != null:
 		set_viewport_texture(link.viewport.get_texture())
 	else:
 		mesh_instance.hide()
 
+	# In ready instead of in constructor so that Portal can set this value after instantiation.
 	if use_chunk_link:
 		var chunk_link := PortalChunkLink.new()
 		add_child(chunk_link)
@@ -97,11 +105,6 @@ func get_relative_transform() -> Transform3D:
 
 func set_viewport_texture(texture: ViewportTexture) -> void:
 	_viewport_texture.set_shader_parameter("viewport_texture", texture)
-
-
-func set_mesh_size(s: Vector3) -> void:
-	size = s
-	mesh_instance.mesh.size = size
 
 
 func set_link(l: PortalViewport) -> void:

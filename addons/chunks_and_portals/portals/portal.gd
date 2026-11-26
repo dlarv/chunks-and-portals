@@ -15,6 +15,7 @@ signal link_updated(link: Portal)
 @export_group("Viewport")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_viewport := true
 @export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var viewport_render_layers := 2
+@export var mesh_instance: MeshInstance3D
 @export var use_chunk_link := true
 
 @export_group("Displacer")
@@ -84,7 +85,7 @@ func get_portal_viewport() -> PortalViewport:
 		if viewport != null:
 			return viewport
 	
-	viewport = PortalViewport.new()
+	viewport = PortalViewport.new(mesh_instance)
 	add_child(viewport)
 
 	return viewport

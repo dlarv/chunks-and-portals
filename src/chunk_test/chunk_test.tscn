@@ -7,6 +7,9 @@
 [ext_resource type="Script" uid="uid://deetmx35qg6le" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_state_reset.gd" id="5_of5rx"]
 [ext_resource type="PackedScene" uid="uid://ghjwiuh33ip" path="res://src/draggable_box.tscn" id="6_gpeb5"]
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_q2yud"]
+size = Vector2(2, 4)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_of5rx"]
 albedo_color = Color(1, 0, 0, 1)
 
@@ -42,14 +45,19 @@ viewport_render_layers = 10
 offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
-[node name="Portal8" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link")]
+[node name="Portal8" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link", "mesh_instance")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal7")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+mesh_instance = NodePath("MeshInstance3D")
 offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Room/Portal8" unique_id=1892517635]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, -0.25)
+mesh = SubResource("PlaneMesh_q2yud")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=1302634879]
 process_mode = 3
