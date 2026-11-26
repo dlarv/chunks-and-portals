@@ -11,10 +11,11 @@ signal unloaded
 ## Fires when is neither fully loaded or fully unloaded
 signal partially_loaded
 signal updated_load_state(physics: ChunkSubState, visual: ChunkSubState)
+signal body_entered_chunk(body: Node3D)
+signal body_exited_chunk(body: Node3D)
 
 const VISUAL := 0
 const PHYSICS := 1
-const VOLATILE_GROUP_TAG := "CHUNK_VOLATILE"
 
 ## Determines behavior of chunk when unloaded.
 enum ChunkState { 
@@ -35,36 +36,31 @@ enum ChunkSubState {
 	FULL 			## Fully Show | Enable process mode.
 }
 
+## Used in a bitmap to determine how transient object should be used when loading/unloading Chunk.
+enum EntityMode {
+	MANAGED = 1, 		## If true, reparent object to Loader.
+	FULLY_LOAD = 2,		## If true, calls fully_load().
+	AFFECT_PHYSICS = 4, ## If true, consider next bit when loading physics. Else, use ChunkSubState.IGNORE.
+	FULL_PHYSICS = 8, 	## If true, use ChunkSubState.FULL when loading physics. Else, use ChunkSubState.PARTIAL.
+	AFFECT_VISUAL = 16, ## If true, consider next bit when loading visual. Else, use ChunkSubState.IGNORE.
+	FULL_VISUAL = 32,	## If true, use ChunkSubState.FULL when loading visual. Else, use ChunkSubState.PARTIAL.
+}
+
 ## Objects which should not be loaded/unloaded by Chunk.
 @export var ignored_objects: Array[Node]
 ## Whitelist for objects that should be loaded/unloaded by Chunk, but otherwise wouldn't be.
 ## e.g. objects which are not child of Chunk.
 @export var managed_objects: Array[Node]
-## Node3Ds whose transforms should be reset when chunk is unloaded.
-@export var volatile_objects: Array[Node3D]
 
 @export_group("Override Chunk Settings")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var override_defaults := false
 ## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
 @export var unload_mode: ChunkState
-## Objects which can fully load chunk when entering it
-@export_flags_3d_physics var transient_1_layers := 256
-## Objects which only load physics when entering chunk
-@export_flags_3d_physics var transient_2_layers := 512
-## If chunk's visuals are partially unloaded, all VisualInstance3Ds will be changed to only render on these layers.
-## Once chunk is fully loaded/unloaded, render layers will be reverted to original values.
-@export_flags_3d_render var limited_visual_layers := 2
-## If greater than 0, partially unloading visuals will only affect VisualInstance3Ds that are on these layers.
-@export_flags_3d_render var limited_visual_mask := 1
 
 var loader: Node3D = null
 var is_loaded := false
 var current_physics_state := ChunkSubState.FULL
 var current_visual_state := ChunkSubState.FULL
-
-var _volatile_transforms: Array[Transform3D]
-var _initial_visual_layers: Array[int]
-var _visual_rids: Array[RID] = []
 
 
 func _ready() -> void:
@@ -83,14 +79,10 @@ func setup() -> void:
 	add_child(loader)
 
 	# Connect signals
-	if not body_entered.is_connected(_on_body_entered):
-		body_entered.connect(_on_body_entered)
-	if not body_exited.is_connected(_on_body_exited):
-		body_exited.connect(_on_body_exited)
-
-	# Ensure mask watches for specials layers
-	collision_mask |= transient_1_layers
-	collision_mask |= transient_2_layers
+	if not body_entered.is_connected(_on_chunk_entered):
+		body_entered.connect(_on_chunk_entered)
+	if not body_exited.is_connected(_on_chunk_exited):
+		body_exited.connect(_on_chunk_exited)
 
 	# Remove all non-managed objects and managed objects that shouldn't be reparented
 	for obj: Node in ignored_objects + managed_objects:
@@ -104,15 +96,6 @@ func setup() -> void:
 		if child == null: continue
 		elif child is CollisionShape3D: continue
 		child.reparent(loader)
-
-	# Save volatile initial transforms
-	_volatile_transforms = []
-	for obj in volatile_objects:
-		_volatile_transforms.append(obj.global_transform)
-
-		if obj is CollisionObject3D:
-			obj.collision_layer |= transient_1_layers
-			obj.add_to_group(VOLATILE_GROUP_TAG)
 
 	setup_finished.emit()
 
@@ -146,21 +129,10 @@ func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL)
 	var visual_loader := get_loader(VISUAL, prev_visual_state, current_visual_state)
 
 	if physics_loader != NO_OP or visual_loader != NO_OP:
+		print("HERE")
 		for child in managed_objects + [loader]:
 			physics_loader.call(child)
 			visual_loader.call(child)
-
-	# if visual LIMIT mode, only render on selected layers
-	if current_visual_state == ChunkSubState.PARTIAL and prev_visual_state != ChunkSubState.PARTIAL:
-		if len(_visual_rids) == 0:
-			_retrieve_visual_instances(true)
-		else:
-			for rid in _visual_rids:
-				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
-
-	elif prev_visual_state == ChunkSubState.PARTIAL and current_physics_state != ChunkSubState.PARTIAL:
-		for i in len(_visual_rids):
-			RenderingServer.instance_set_layer_mask(_visual_rids[i], _initial_visual_layers[i])
 
 	updated_load_state.emit(current_physics_state, current_visual_state)
 
@@ -173,9 +145,6 @@ func fully_load() -> void:
 
 func unload(suppress_signal:=false, unload_mode_override:ChunkState=-1) -> void:
 	is_loaded = false
-
-	for i in len(volatile_objects):
-		volatile_objects[i].global_transform = _volatile_transforms[i]
 
 	if unload_mode_override < 0 or unload_mode_override > len(ChunkState):
 		unload_mode_override = unload_mode
@@ -199,8 +168,25 @@ func partially_load(override:ChunkState=-1) -> void:
 	partially_loaded.emit()
 
 
-## Remove object from managed nodes. Returns true if object was previously managed by Chunk.
+func add_object(node: Node) -> bool:
+	if not node in managed_objects:
+		print("Added to %s" % name)
+		managed_objects.append(node)
+		return true
+	return false
+
+
 func remove_object(node: Node) -> bool:
+	var idx := managed_objects.find(node)
+	if idx > -1:
+		print("Removed from %s" % name)
+		managed_objects.remove_at(idx)
+		return true
+	return false
+
+
+## Remove object from managed nodes. Returns true if object was previously managed by Chunk.
+func ignore_object(node: Node) -> bool:
 	if node in ignored_objects:
 		return false
 
@@ -223,27 +209,15 @@ func remove_object(node: Node) -> bool:
 	return false
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if body.collision_layer & transient_1_layers:
-		print("%s loaded" % name)
-		fully_load()
-	elif body.collision_layer & transient_2_layers and not is_loaded:
-		print("%s partially loaded" % name)
-		partially_load(ChunkState.UNLOAD_VISUAL)
+func _on_chunk_entered(body: Node3D) -> void:
+	body_entered_chunk.emit(body)
 
 
-func _on_body_exited(body: Node3D) -> void:
-	if body.is_in_group(VOLATILE_GROUP_TAG):
-		var idx := volatile_objects.find(body)
-		if idx > -1:
-			body.global_transform = _volatile_transforms[idx]
-
-	elif body.collision_layer & transient_1_layers:
-		print("%s unloaded" % name)
-		unload()
+func _on_chunk_exited(body: Node3D) -> void:
+	body_exited_chunk.emit(body)
 
 
-func compare_state(mode: ChunkState) -> bool:
+func is_in_state(mode: ChunkState) -> bool:
 	match mode:
 		ChunkState.UNLOAD_VISUAL:
 			return current_physics_state == ChunkSubState.FULL and current_visual_state == ChunkSubState.NONE
@@ -261,9 +235,7 @@ func compare_state(mode: ChunkState) -> bool:
 
 # Not the most efficient method, but will only be called on-demand by chunks who need it.
 # I would restrict this to the editor, but I'm worried I/the user will forget to call this method everytime they change something about the chunk.
-func _retrieve_visual_instances(update_layer_value:=false) -> void:
-	_initial_visual_layers = []
-	_visual_rids = []
+func _retrieve_visual_instances(mask: int, rids: Array, layers: Array, override_layer:=-1) -> void:
 	var children = []
 
 	# Ensure no ignored objects or their descendents are included.
@@ -282,16 +254,16 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	# Only include child if their direct parent isn't already included
 	for child: VisualInstance3D in children:
 		var parent := child.get_parent()
-		if not parent is VisualInstance3D or not parent.get_instance() in _visual_rids: 
-			if limited_visual_mask > 0 and not child.layers & limited_visual_mask:
+		if not parent is VisualInstance3D or not parent.get_instance() in rids: 
+			if not child.layers & mask:
 				continue
 
 			var rid := child.get_instance()
-			_initial_visual_layers.append(child.layers)
-			_visual_rids.append(rid)
+			layers.append(child.layers)
+			rids.append(rid)
 
-			if update_layer_value:
-				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
+			if override_layer > -1:
+				RenderingServer.instance_set_layer_mask(rid, override_layer)
 
 
 static func get_load_mode(select: int, mode: ChunkState) -> ChunkSubState:
@@ -322,6 +294,7 @@ static func get_load_mode(select: int, mode: ChunkState) -> ChunkSubState:
 	return physics_mode
 
 
+## Returns a Callable that is applied to every managed node
 static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) -> Callable:
 	var pos_func: Callable
 	var neg_func: Callable

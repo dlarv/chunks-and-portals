@@ -3,11 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://chqgsn4tbql6m" path="res://src/chunk_test/room.tscn" id="1_7bspe"]
 [ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="2_hd56n"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
-[ext_resource type="Script" uid="uid://gv0frurg1fls" path="res://addons/chunks_and_portals/chunks/chunk_link.gd" id="3_5d81k"]
-[ext_resource type="Script" uid="uid://did1xblmi80dw" path="res://addons/chunks_and_portals/chunks/targeted_loader.gd" id="4_kbs2k"]
-[ext_resource type="PackedScene" uid="uid://ghjwiuh33ip" path="res://src/draggable_box.tscn" id="5_q2yud"]
+[ext_resource type="Script" uid="uid://gv0frurg1fls" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_link.gd" id="3_5d81k"]
+[ext_resource type="Script" uid="uid://did1xblmi80dw" path="res://addons/chunks_and_portals/chunks/chunk_submodules/targeted_loader.gd" id="4_kbs2k"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vbm2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_of5rx"]
 albedo_color = Color(1, 0, 0, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5d81k"]
@@ -23,22 +22,16 @@ albedo_color = Color(1, 1, 0, 1)
 
 [node name="ChunkTest" type="Node3D" unique_id=160112754]
 
-[node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects", "volatile_objects") instance=ExtResource("1_7bspe")]
+[node name="Room" parent="." unique_id=659407635 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 collision_mask = 0
+limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
-volatile_objects = [NodePath("Box"), NodePath("Box2")]
-limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room" unique_id=1223115845 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
 linked_chunks = [NodePath("../../Room2"), NodePath("../../Room4")]
 load_mode = 3
 metadata/_custom_type_script = "uid://gv0frurg1fls"
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=1696111349]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
-material_override = SubResource("StandardMaterial3D_4vbm2")
-mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Portal" type="Node3D" parent="Room" unique_id=125905342 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.75)
@@ -74,16 +67,16 @@ limited_visual_layers = 8
 limited_visual_mask = 2
 metadata/_custom_type_script = "uid://did1xblmi80dw"
 
-[node name="Box" parent="Room" unique_id=720383952 instance=ExtResource("5_q2yud")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8659523, 0, -2.7796977)
-
-[node name="Box2" parent="Room" unique_id=1760836750 instance=ExtResource("5_q2yud")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8659523, 1.4223565, -2.7796977)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=1302634879]
+process_mode = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_of5rx")
+mesh = SubResource("BoxMesh_5d81k")
 
 [node name="Room2" parent="." unique_id=1254984930 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.954014, 0, -12)
+limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
-limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room2" unique_id=884691943 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
@@ -92,6 +85,7 @@ load_mode = 4
 metadata/_custom_type_script = "uid://gv0frurg1fls"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room2" unique_id=390868712]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1423144, 0.5, 0)
 material_override = SubResource("StandardMaterial3D_5d81k")
 mesh = SubResource("BoxMesh_5d81k")
@@ -132,8 +126,8 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 
 [node name="Room3" parent="." unique_id=1368763255 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.647867, 0, -24)
+limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
-limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room3" unique_id=842807826 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")
@@ -181,8 +175,8 @@ metadata/_custom_type_script = "uid://did1xblmi80dw"
 
 [node name="Room4" parent="." unique_id=2122178957 node_paths=PackedStringArray("ignored_objects") instance=ExtResource("1_7bspe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.023804, 0, -31.49084)
+limited_visual_layers = 24
 ignored_objects = [NodePath("RoomSync")]
-limited_visual_layers = 16
 
 [node name="RoomSync" type="Node" parent="Room4" unique_id=421667490 node_paths=PackedStringArray("linked_chunks")]
 script = ExtResource("3_5d81k")

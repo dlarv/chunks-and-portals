@@ -63,7 +63,7 @@ func _ready():
 	linked_chunk.partially_loaded.connect(_on_chunk_updated.bind(partial_load_mode))
 
 	# Ensure target is not also managed by linked chunk.
-	linked_chunk.remove_object(target)
+	linked_chunk.ignore_object(target)
 	
 	_on_chunk_updated(unload_mode)
 

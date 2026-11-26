@@ -1,0 +1,63 @@
+extends Chunk3D
+class_name RoomChunk3D
+## Loads the room the player is currently in
+
+## Objects which can fully load chunk when entering it
+@export_flags_3d_physics var transient_1_layers := 256
+## Objects which only load physics when entering chunk
+@export_flags_3d_physics var transient_2_layers := 512
+## If chunk's visuals are partially unloaded, all VisualInstance3Ds will be changed to only render on these layers.
+## Once chunk is fully loaded/unloaded, render layers will be reverted to original values.
+@export_flags_3d_render var limited_visual_layers := 2
+## If greater than 0, partially unloading visuals will only affect VisualInstance3Ds that are on these layers.
+@export_flags_3d_render var limited_visual_mask := 1
+
+var _initial_visual_layers: Array[int]
+var _visual_rids: Array[RID] = []
+
+
+func setup() -> void:
+	# Ensure mask watches for specials layers
+	collision_mask |= transient_1_layers
+	collision_mask |= transient_2_layers
+	super.setup()
+
+
+func _update_load_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
+	var prev_visual_state := current_visual_state
+	var prev_physics_state := current_physics_state
+	super._update_load_state(physics, visual)
+
+	# if visual LIMIT mode, only render on selected layers
+	if current_visual_state == ChunkSubState.PARTIAL and prev_visual_state != ChunkSubState.PARTIAL:
+		if len(_visual_rids) == 0:
+			_retrieve_visual_instances(limited_visual_mask, _visual_rids, _initial_visual_layers, limited_visual_layers)
+			return
+
+		for rid in _visual_rids:
+			RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
+
+	elif prev_visual_state == ChunkSubState.PARTIAL and current_physics_state != ChunkSubState.PARTIAL:
+		for i in len(_visual_rids):
+			RenderingServer.instance_set_layer_mask(_visual_rids[i], _initial_visual_layers[i])
+
+
+func _on_chunk_entered(body: Node3D) -> void:
+	super._on_chunk_entered(body)
+
+	if body.collision_layer & transient_1_layers and not is_loaded:
+		fully_load()
+	elif body.collision_layer & transient_2_layers:
+		add_object(body)
+
+		if not is_loaded:
+			partially_load()
+
+
+func _on_chunk_exited(body: Node3D) -> void:
+	super._on_chunk_exited(body)
+
+	if body.collision_layer & transient_1_layers:
+		unload()
+	elif body.collision_layer & transient_2_layers:
+		remove_object(body)

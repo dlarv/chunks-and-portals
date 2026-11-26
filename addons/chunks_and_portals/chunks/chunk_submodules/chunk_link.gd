@@ -53,7 +53,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 
 func _partially_load_chunk() -> void:
-	if target_chunk.compare_state(load_mode): return
+	if target_chunk.is_in_state(load_mode): return
 	target_chunk.partially_load(load_mode)
 
 

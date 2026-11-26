@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://chqgsn4tbql6m"]
 
-[ext_resource type="Script" uid="uid://x3emedrum2yi" path="res://addons/chunks_and_portals/chunks/chunk3d.gd" id="1_l5m44"]
+[ext_resource type="Script" uid="uid://bcq3atmrjtrt8" path="res://addons/chunks_and_portals/chunks/room_chunk3d.gd" id="1_d7lpn"]
 [ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_5v84o"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bcsvd"]
@@ -9,12 +9,12 @@ albedo_texture = ExtResource("2_5v84o")
 [sub_resource type="BoxShape3D" id="BoxShape3D_eqydq"]
 size = Vector3(11, 11, 11)
 
-[node name="Room" type="Area3D" unique_id=659407635]
+[node name="Room" type="Area3D" unique_id=6227579]
 collision_layer = 0
 collision_mask = 256
-script = ExtResource("1_l5m44")
+script = ExtResource("1_d7lpn")
 override_defaults = true
-metadata/_custom_type_script = "uid://x3emedrum2yi"
+metadata/_custom_type_script = "uid://bcq3atmrjtrt8"
 
 [node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2072453814]
 use_collision = true
