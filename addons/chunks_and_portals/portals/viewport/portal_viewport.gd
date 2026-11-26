@@ -21,11 +21,12 @@ var relative_player: Marker3D
 var mesh_instance: MeshInstance3D
 var notifier: VisibleOnScreenNotifier3D
 
-var on_screen: bool:
+var is_on_screen: bool:
 	get:
-		return notifier and notifier.is_on_screen()
+		return _ignore_notifier or (notifier and notifier.is_on_screen())
 
 var _viewport_texture: ShaderMaterial
+var _ignore_notifier := false
 
 
 func _init(vp:PortalViewport=null) -> void:
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
-	elif not notifier.is_on_screen(): return
+	elif not is_on_screen: return
 	elif link == null: return
 
 	viewport.size = get_parent().get_viewport().size
@@ -102,3 +103,7 @@ func set_link(l: PortalViewport) -> void:
 	link = l
 	if link != null:
 		set_viewport_texture(link.viewport.get_texture())
+
+
+func set_ignore_notifier(hide_notifier: bool) -> void:
+	_ignore_notifier = hide_notifier

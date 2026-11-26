@@ -42,7 +42,7 @@ func _ready() -> void:
 	_timer.wait_time = UPDATE_DELAY
 	_timer.one_shot = true
 	_timer.autostart = false
-	_timer.timeout.connect(_on_timer_timeout)
+	_timer.timeout.connect(_update_state)
 	add_child(_timer)
 
 
@@ -61,7 +61,7 @@ func _start_timer() -> void:
 	_timer.start()
 
 
-func _on_timer_timeout() -> void:
+func _update_state() -> void:
 	# If target chunk was loaded, no further action needed.
 	if target_chunk.is_loaded: return
 
