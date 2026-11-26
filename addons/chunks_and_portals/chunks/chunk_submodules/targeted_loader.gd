@@ -22,7 +22,7 @@ const ChunkSubState := Chunk3D.ChunkSubState
 @export_flags_3d_render var limited_visual_mask := 1
 
 var _was_limit_loaded_visual := false
-var _visual_instances: Array[VisualInstance3D]
+var _visual_rids: Array[RID]
 var _initial_visual_layers: Array[int]
 
 func _enter_tree() -> void:
@@ -58,23 +58,20 @@ func _ready():
 		)
 		return
 	
-	linked_chunk.loaded.connect(_on_chunk_updated.bind(load_mode))
-	linked_chunk.unloaded.connect(_on_chunk_updated.bind(unload_mode))
-	linked_chunk.partially_loaded.connect(_on_chunk_updated.bind(partial_load_mode))
+	linked_chunk.loaded.connect(_update_target_state.bind(load_mode))
+	linked_chunk.unloaded.connect(_update_target_state.bind(unload_mode))
+	linked_chunk.partially_loaded.connect(_update_target_state.bind(partial_load_mode))
 
 	# Ensure target is not also managed by linked chunk.
 	linked_chunk.ignore_object(target)
 	
-	_on_chunk_updated(unload_mode)
+	_update_target_state(unload_mode)
 
 
-func _on_chunk_updated(mode: ChunkState) -> void:
-	var visual_mode := Chunk3D.get_sub_state(Chunk3D.VISUAL, mode)
-	var physics_mode := Chunk3D.get_sub_state(Chunk3D.PHYSICS, mode)
-	_update_target_state(physics_mode, visual_mode)
+func _update_target_state(mode: ChunkState) -> void:
+	var visual := Chunk3D.get_sub_state(Chunk3D.VISUAL, mode)
+	var physics := Chunk3D.get_sub_state(Chunk3D.PHYSICS, mode)
 
-
-func _update_target_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FULL) -> void:
 	match physics:
 		ChunkSubState.FULL,ChunkSubState.PARTIAL:
 			target.process_mode = Node.PROCESS_MODE_INHERIT
@@ -90,19 +87,19 @@ func _update_target_state(physics:=ChunkSubState.FULL, visual:=ChunkSubState.FUL
 	# if visual LIMIT mode, only render on selected layers.
 	if visual == ChunkSubState.PARTIAL and not _was_limit_loaded_visual:
 		_was_limit_loaded_visual = true
-		if len(_visual_instances) == 0:
+		if len(_visual_rids) == 0:
 			_retrieve_visual_instances(true)
 		else:
-			for obj in _visual_instances:
-				obj.layers = limited_visual_layers
+			for rid in _visual_rids:
+				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
 	elif _was_limit_loaded_visual and visual != ChunkSubState.PARTIAL:
 		_was_limit_loaded_visual = false
-		for i in len(_visual_instances):
-			_visual_instances[i].layers = _initial_visual_layers[i]
+		for i in len(_visual_rids):
+			RenderingServer.instance_set_layer_mask(_visual_rids[i], _initial_visual_layers[i])
 
 
 func _retrieve_visual_instances(update_layer_value:=false) -> void:
-	_visual_instances = []
+	_visual_rids = []
 	_initial_visual_layers = []
 
 	var children = target.find_children("", "VisualInstance3D", true, false)
@@ -110,12 +107,13 @@ func _retrieve_visual_instances(update_layer_value:=false) -> void:
 	# Only include child if their direct parent isn't already included
 	for child: VisualInstance3D in children:
 		var parent := child.get_parent()
-		if not parent is VisualInstance3D or not parent in _visual_instances: 
-			if limited_visual_mask > 0 and not child.layers & limited_visual_mask:
+		if not parent is VisualInstance3D or not parent.get_instance() in _visual_rids: 
+			if not child.layers & limited_visual_mask:
 				continue
 
-			_visual_instances.append(child)
+			var rid := child.get_instance()
+			_visual_rids.append(rid)
 			_initial_visual_layers.append(child.layers)
 
 			if update_layer_value:
-				child.layers = limited_visual_layers
+				RenderingServer.instance_set_layer_mask(rid, limited_visual_layers)
