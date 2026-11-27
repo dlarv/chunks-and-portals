@@ -130,7 +130,7 @@ metadata/_custom_type_script = "uid://cloey3ejfoacx"
 [node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706 node_paths=PackedStringArray("mesh_instance")]
 script = ExtResource("7_n4w22")
 size = Vector3(0.25, 4, 4)
-mesh_instance = NodePath("@MeshInstance3D@30973")
+mesh_instance = NodePath("@MeshInstance3D@18818")
 metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 
 [node name="PortalDisplacer" type="Area3D" parent="Portal2/PinkPortal" unique_id=1000436706]
