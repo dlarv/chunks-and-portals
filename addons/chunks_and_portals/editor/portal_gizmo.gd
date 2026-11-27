@@ -114,7 +114,10 @@ func _draw_viewport_mesh(axis: int, pos: Vector3) -> void:
 	var mesh := portal.plane_mesh
 	if mesh == null:
 		mesh = PlaneMesh.new()
-		portal.plane_mesh = mesh
+	else:
+		# Ensure Portal is the only owner of its mesh (i.e. if Portal was duplicated in editor)
+		mesh = mesh.duplicate()
+	portal.plane_mesh = mesh
 
 	mesh.center_offset = pos
 
