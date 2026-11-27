@@ -53,6 +53,7 @@ func _init(mesh_instance_override:MeshInstance3D=null) -> void:
 
 	if mesh_instance_override != null:
 		mesh_instance = mesh_instance_override
+		add_child(mesh_instance)
 
 
 func _enter_tree() -> void:
@@ -60,7 +61,8 @@ func _enter_tree() -> void:
 		mesh_instance = MeshInstance3D.new()
 		add_child(mesh_instance)
 
-	mesh_instance.add_child(notifier)
+	if notifier.get_parent() == null:
+		mesh_instance.add_child(notifier)
 
 
 func _ready() -> void:

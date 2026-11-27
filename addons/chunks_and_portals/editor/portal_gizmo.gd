@@ -92,6 +92,48 @@ func _draw_edit_box() -> void:
 
 	add_handles(handles, get_plugin().get_material("handles", self), [])
 
+	if not portal.use_viewport or not portal.detect_forward_face:
+		return
+
+	var min_dist := INF
+	var min_axis := 0
+	for axis in len(handles):
+		var point := handles[axis]
+		var curr_dist := point.distance_to(portal.offset)
+		if curr_dist < min_dist:
+			min_dist = curr_dist
+			min_axis = axis
+
+	_draw_viewport_mesh(min_axis, handles[min_axis])
+
+
+func _draw_viewport_mesh(axis: int, pos: Vector3) -> void:
+	var size := portal.size
+	var trans := Transform3D.IDENTITY
+
+	var mesh := portal.plane_mesh
+	if mesh == null:
+		mesh = PlaneMesh.new()
+		portal.plane_mesh = mesh
+
+	mesh.center_offset = pos
+
+	match axis:
+		0,1: # X axis
+			mesh.orientation = PlaneMesh.Orientation.FACE_X
+			mesh.size = Vector2(size.z, size.y)
+			mesh.flip_faces = axis == 1
+		2,3: # Y axis
+			mesh.orientation = PlaneMesh.Orientation.FACE_Y
+			mesh.size = Vector2(size.x, size.z)
+			mesh.flip_faces = axis == 3
+		4,5: # Z axis
+			mesh.orientation = PlaneMesh.Orientation.FACE_Z
+			mesh.size = Vector2(size.x, size.y)
+			mesh.flip_faces = axis == 5
+
+	add_mesh(mesh, offset_material, trans)
+
 
 func _draw_offset_indicator() -> void:
 	add_collision_triangles(offset_collider)
@@ -120,6 +162,7 @@ func _set_handle(id: int, secondary: bool, camera: Camera3D, end_point: Vector2)
 	var ray_from := camera.project_ray_origin(end_point)
 	var ray_dir := camera.project_ray_normal(end_point)
 	var trans := box_initial_transform.affine_inverse()
+
 	_box_set_handle(
 		trans * ray_from,
 		trans * (ray_from + ray_dir * 4096),

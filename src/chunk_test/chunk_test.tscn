@@ -7,8 +7,16 @@
 [ext_resource type="Script" uid="uid://deetmx35qg6le" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_state_reset.gd" id="5_of5rx"]
 [ext_resource type="PackedScene" uid="uid://ghjwiuh33ip" path="res://src/draggable_box.tscn" id="6_gpeb5"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_q2yud"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_of5rx"]
 size = Vector2(2, 4)
+center_offset = Vector3(0, 0, 0.25)
+orientation = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_q2yud"]
+flip_faces = true
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, -0.25)
+orientation = 2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_of5rx"]
 albedo_color = Color(1, 0, 0, 1)
@@ -18,11 +26,44 @@ albedo_color = Color(1, 0, 0, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5d81k"]
 albedo_color = Color(0, 1, 0, 1)
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_gpeb5"]
+flip_faces = true
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, -0.25)
+orientation = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_jm7lx"]
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, 0.25)
+orientation = 2
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kbs2k"]
 albedo_color = Color(0, 0, 1, 1)
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_vf6l3"]
+flip_faces = true
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, -0.25)
+orientation = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_a0e77"]
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, 0.25)
+orientation = 2
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q2yud"]
 albedo_color = Color(1, 1, 0, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_42ngg"]
+flip_faces = true
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, -0.25)
+orientation = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_gg13s"]
+size = Vector2(2, 4)
+center_offset = Vector3(0, 0, 0.25)
+orientation = 2
 
 [node name="ChunkTest" type="Node3D" unique_id=160112754]
 
@@ -42,22 +83,19 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal2")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_of5rx")
 offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
-[node name="Portal8" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link", "mesh_instance")]
+[node name="Portal8" type="Node3D" parent="Room" unique_id=1422425396 node_paths=PackedStringArray("link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.751679)
 script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal7")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
-mesh_instance = NodePath("MeshInstance3D")
+plane_mesh = SubResource("PlaneMesh_q2yud")
 offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Room/Portal8" unique_id=1892517635]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, -0.25)
-mesh = SubResource("PlaneMesh_q2yud")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Room" unique_id=1302634879]
 process_mode = 3
@@ -98,6 +136,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_gpeb5")
 offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -107,6 +146,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal4")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_jm7lx")
 offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -130,6 +170,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room2/Portal3")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_vf6l3")
 offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -139,6 +180,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room4/Portal6")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_a0e77")
 offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -162,6 +204,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room3/Portal5")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_42ngg")
 offset = Vector3(0, 0, -1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -171,6 +214,7 @@ script = ExtResource("2_hd56n")
 link = NodePath("../../Room/Portal8")
 size = Vector3(2, 4, 0.5)
 viewport_render_layers = 10
+plane_mesh = SubResource("PlaneMesh_gg13s")
 offset = Vector3(0, 0, 1)
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 

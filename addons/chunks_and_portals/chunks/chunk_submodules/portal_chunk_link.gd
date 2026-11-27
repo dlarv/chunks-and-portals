@@ -75,9 +75,12 @@ func _update_state() -> void:
 		
 
 func _find_chunk_ancestor(root: Node) -> Chunk3D:
+	if root == null:
+		return null
+		
 	var parent := root.get_parent()
 
-	while not parent is Chunk3D:
+	while parent != null and not parent is Chunk3D:
 		parent = parent.get_parent()
 	
 	return parent

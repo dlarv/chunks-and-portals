@@ -17,6 +17,15 @@ signal link_updated(link: Portal)
 @export_custom(PROPERTY_HINT_LAYERS_3D_RENDER, "") var viewport_render_layers := 2
 @export var mesh_instance: MeshInstance3D
 @export var use_chunk_link := true
+## If true, face of collider closest to offset will be turned into a PlaneMesh and fed to viewport.
+@export var detect_forward_face := true:
+	set(val):
+		detect_forward_face = val
+		if val:
+			plane_mesh = PlaneMesh.new()
+		else:
+			plane_mesh = null
+@export_storage var plane_mesh: PlaneMesh = null
 
 @export_group("Displacer")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
@@ -85,6 +94,11 @@ func get_portal_viewport() -> PortalViewport:
 		if viewport != null:
 			return viewport
 	
+	if plane_mesh != null:
+		if mesh_instance == null:
+			mesh_instance = MeshInstance3D.new()
+		mesh_instance.mesh = plane_mesh
+	
 	viewport = PortalViewport.new(mesh_instance)
 	add_child(viewport)
 
@@ -138,3 +152,4 @@ func set_offset(val: Vector3, update_link: bool) -> void:
 	_offset = val
 	if link and update_link:
 		link.set_offset(-val, false)
+

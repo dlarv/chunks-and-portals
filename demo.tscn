@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bs2wgvxp46hc6"]
 
 [ext_resource type="Material" uid="uid://unkt4xb65aof" path="res://assets/GridMaterial.tres" id="1_884kg"]
-[ext_resource type="PackedScene" uid="uid://dvfbn47uxrlnn" path="res://src/chunk.tscn" id="2_36gju"]
 [ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_d4o4o"]
 [ext_resource type="Texture2D" uid="uid://cmcr11jp26lmf" path="res://assets/Purple/texture_01.png" id="3_884kg"]
 [ext_resource type="Texture2D" uid="uid://dcbpont4o4v42" path="res://assets/Red/texture_01.png" id="4_d4o4o"]
@@ -27,35 +26,38 @@ albedo_texture = ExtResource("4_d4o4o")
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.5
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_gdsc3"]
+size = Vector2(4, 4)
+center_offset = Vector3(0.125, 0, 0)
+orientation = 0
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_n4w22"]
 size = Vector3(0.25, 4, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_d4o4o"]
 size = Vector3(0.25, 4, 4)
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_svejp"]
+size = Vector2(4, 4)
+center_offset = Vector3(0.125, 0, 0)
+orientation = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_36gju"]
+size = Vector2(4, 4)
+center_offset = Vector3(0.125, 0, 0)
+orientation = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_tql22"]
+size = Vector2(4, 4)
+center_offset = Vector3(0.125, 0, 0)
+orientation = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_jbdfk"]
+size = Vector2(4, 4)
+center_offset = Vector3(0.125, 0, 0)
+orientation = 0
+
 [node name="Demo" type="Node3D" unique_id=1652262127]
-
-[node name="ChunkDemo" type="Node3D" parent="." unique_id=1017005476]
-
-[node name="Chunk" parent="ChunkDemo" unique_id=345162937 instance=ExtResource("2_36gju")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -18.106)
-override_defaults = true
-
-[node name="PortalViewport" type="Node3D" parent="ChunkDemo/Chunk" unique_id=1399896621]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 0)
-script = ExtResource("7_n4w22")
-size = Vector3(4, 4, 0.25)
-metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
-
-[node name="PortalViewport2" type="Node3D" parent="ChunkDemo/Chunk" unique_id=669799286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, 0)
-script = ExtResource("7_n4w22")
-size = Vector3(4, 4, 0.25)
-metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
-
-[node name="Chunk2" parent="ChunkDemo" unique_id=1754270340 instance=ExtResource("2_36gju")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.225727, 0, -18.105997)
-override_defaults = true
 
 [node name="Ground" type="CSGCombiner3D" parent="." unique_id=1433826252]
 transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.3711385e-08, 5.9263353, 0, 0.69207144)
@@ -109,6 +111,8 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal2/PinkPortal")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+detect_forward_face = false
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal2" parent="." unique_id=1580150009 instance=ExtResource("9_884kg")]
@@ -119,11 +123,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal/BlackPortal")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+plane_mesh = SubResource("PlaneMesh_gdsc3")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
-[node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706]
+[node name="PortalViewport" type="Node3D" parent="Portal2/PinkPortal" unique_id=1162885706 node_paths=PackedStringArray("mesh_instance")]
 script = ExtResource("7_n4w22")
 size = Vector3(0.25, 4, 4)
+mesh_instance = NodePath("@MeshInstance3D@30973")
 metadata/_custom_type_script = "uid://d1pcl0jv7fbgb"
 
 [node name="PortalDisplacer" type="Area3D" parent="Portal2/PinkPortal" unique_id=1000436706]
@@ -144,6 +151,7 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 size = Vector3(0.25, 4, 4)
 use_viewport = false
+use_chunk_link = false
 exit_override = NodePath("../Marker3D")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
@@ -158,6 +166,8 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal5/RedPortal")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+plane_mesh = SubResource("PlaneMesh_svejp")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal5" parent="." unique_id=91380424 instance=ExtResource("9_884kg")]
@@ -168,6 +178,8 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal6/RedPortal")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+plane_mesh = SubResource("PlaneMesh_36gju")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal7" parent="." unique_id=310756678 instance=ExtResource("9_884kg")]
@@ -178,6 +190,8 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal4/PurplePortal1")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+plane_mesh = SubResource("PlaneMesh_tql22")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
 
 [node name="Portal6" parent="." unique_id=452488152 instance=ExtResource("9_884kg")]
@@ -188,4 +202,6 @@ transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_n4w22")
 link = NodePath("../../Portal7/PurplePortal1")
 size = Vector3(0.25, 4, 4)
+use_chunk_link = false
+plane_mesh = SubResource("PlaneMesh_jbdfk")
 metadata/_custom_type_script = "uid://cloey3ejfoacx"
