@@ -2,7 +2,7 @@
 //Extra Cull Margin on the quad should be turned up all the way!
 
 shader_type spatial;
-render_mode unshaded,  depth_draw_opaque;
+render_mode unshaded,  fog_disabled, depth_draw_opaque;
 
 uniform sampler2D viewport_texture;
 
