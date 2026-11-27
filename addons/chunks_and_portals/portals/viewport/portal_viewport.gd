@@ -16,6 +16,7 @@ const PortalMaterial := preload("uid://bech1jwwbgeoy")
 		if mesh_instance:
 			mesh_instance.layers = layers	
 @export var use_chunk_link := true
+@export var use_notifier := true
 
 var viewport: SubViewport
 var camera_origin: Node3D
@@ -25,7 +26,7 @@ var notifier: VisibleOnScreenNotifier3D
 
 var is_on_screen: bool:
 	get:
-		return _ignore_notifier or (notifier and notifier.is_on_screen())
+		return not use_notifier or _ignore_notifier or (notifier and notifier.is_on_screen())
 
 var _viewport_texture: ShaderMaterial
 var _ignore_notifier := false

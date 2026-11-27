@@ -26,6 +26,8 @@ signal link_updated(link: Portal)
 		else:
 			plane_mesh = null
 @export_storage var plane_mesh: PlaneMesh = null
+## Whether to use an VisibilityNotifier3D node inside viewport to disable portal.
+@export var use_notifier := true
 
 @export_group("Displacer")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_displacer := true
@@ -69,6 +71,7 @@ func init_viewport() -> void:
 	viewport.size = size
 	viewport.layers = viewport_render_layers
 	viewport.use_chunk_link = use_chunk_link
+	viewport.use_notifier = use_notifier
 
 
 func init_displacer() -> void:
