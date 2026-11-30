@@ -17,6 +17,7 @@ const TargetedLoaderScene := preload("uid://did1xblmi80dw")
 const TargetedLoaderIcon := preload("uid://y1uchqvajikw")
 const PortalLinkScene := preload("uid://r0clgpuac6rn")
 const PortalLinkIcon := preload("uid://by443klv3l2s1")
+const EnvironmentScene := preload("uid://chg54a0ew11s5")
 const PortalGizmo := preload("uid://c7i3eifdpdlfa")
 const ConnectorGizmo:= preload("uid://co6o54qxfytx1")
 # const Toolbar := preload("uid://d0s4pshmymsdu")
@@ -44,6 +45,7 @@ func _enter_tree() -> void:
 	add_custom_type("ChunkStateReset", "Node", ChunkResetScene, ChunkResetIcon)
 	add_custom_type("TargetedLoader", "Node", TargetedLoaderScene, TargetedLoaderIcon)
 	add_custom_type("PortalChunkLink", "Node", PortalLinkScene, PortalLinkIcon)
+	add_custom_type("ChunkEnvironment", "Node", EnvironmentScene, null)
 
 	add_node_3d_gizmo_plugin(portal_gizmo)
 	add_node_3d_gizmo_plugin(connector_gizmo)
@@ -60,6 +62,7 @@ func _exit_tree() -> void:
 	remove_custom_type("ChunkReset")
 	remove_custom_type("TargetedLoader")
 	remove_custom_type("PortalChunkLink")
+	remove_custom_type("ChunkEnvironment")
 
 	remove_node_3d_gizmo_plugin(portal_gizmo)
 	remove_node_3d_gizmo_plugin(connector_gizmo)
