@@ -54,3 +54,21 @@ func _enter_tree() -> void:
 	# add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
 	# toolbar.portal_gizmo = portal_gizmo
 
+	project_settings.create_settings()
+
+
+func _exit_tree() -> void:
+	remove_custom_type("Portal")
+	remove_custom_type("PortalDisplacer")
+	remove_custom_type("PortalViewport")
+	remove_custom_type("Chunk3D")
+	remove_custom_type("ChunkLink")
+	remove_custom_type("ChunkReset")
+	remove_custom_type("TargetedLoader")
+	remove_custom_type("PortalChunkLink")
+	remove_custom_type("ChunkEnvironment")
+
+	remove_node_3d_gizmo_plugin(portal_gizmo)
+	remove_node_3d_gizmo_plugin(connector_gizmo)
+	# remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
+	# toolbar.queue_free()
