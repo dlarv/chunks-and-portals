@@ -72,6 +72,11 @@ var current_visual_state: ChunkSubState:
 		current_state = (current_state & 0xF0) + val as ChunkState
 
 
+func _init() -> void:
+	collision_layer = 0
+	collision_mask = 0
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	if unload_mode == ChunkState.NIL:

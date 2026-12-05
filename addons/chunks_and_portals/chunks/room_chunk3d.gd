@@ -6,20 +6,22 @@ class_name RoomChunk3D
 ## A room, floating in a void, usually connected to other rooms by Portals.
 
 ## Objects which full load chunk upon entering.
-@export_storage var transient_1_layers: int
+@export_storage var transient_1_layers := -1
 ## Objects which only load physics when entering chunk
-@export_storage var transient_2_layers: int
+@export_storage var transient_2_layers := -1
 ## If chunk's visuals are partially unloaded, all VisualInstance3Ds will be changed to only render on these layers.
 ## Once chunk is fully loaded/unloaded, render layers will be reverted to original values.
-@export_storage var limited_visual_layers: int
+@export_storage var limited_visual_layers := -1
 ## If greater than 0, partially unloading visuals will only affect VisualInstance3Ds that are on these layers.
-@export_storage var limited_visual_mask: int
+@export_storage var limited_visual_mask := -1
 
 var _initial_visual_layers: Array[int]
 var _visual_rids: Array[RID] = []
 
 
 func setup() -> void:
+	print(ProjectSettings.get_setting(SETTINGS_PATH + "transient_1_layers"))
+
 	if transient_1_layers == -1:
 		transient_1_layers = ProjectSettings.get_setting(SETTINGS_PATH + "transient_1_layers", 256)
 	if transient_2_layers == -1:
