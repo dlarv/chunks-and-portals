@@ -72,3 +72,4 @@ func _exit_tree() -> void:
 	remove_node_3d_gizmo_plugin(connector_gizmo)
 	# remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
 	# toolbar.queue_free()
+

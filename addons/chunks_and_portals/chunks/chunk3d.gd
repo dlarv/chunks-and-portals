@@ -53,7 +53,7 @@ enum ChunkSubState {
 ## e.g. objects which are not child of Chunk.
 @export var managed_objects: Array[Node]
 ## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
-@export var unload_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/global_chunk_settings/unload_mode")
+@export var unload_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/global_chunk_settings/unload_mode", ChunkState.UNLOAD_FULLY)
 
 var loader: Node3D = null
 var is_loaded := false
@@ -154,7 +154,6 @@ func fully_load(load_mode_override:ChunkState=-1) -> void:
 		load_mode_override = ChunkState.LOAD_FULLY
 	_update_state(load_mode_override)
 	loaded.emit()
-
 
 ## Unloads one or both components of Chunk, then emits unloaded signal.
 ## If unload_mode_override is provided, Chunk state will be changed to that.
@@ -305,4 +304,4 @@ static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) ->
 
 
 ## Returned by Chunk3D.get_loader() when substate is IGNORE.
-static func NO_OP(obj): pass
+static func NO_OP(_obj): pass

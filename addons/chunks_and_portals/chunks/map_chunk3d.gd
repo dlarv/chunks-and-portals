@@ -1,0 +1,37 @@
+@tool
+extends Chunk3D
+class_name MapChunk3D
+## A Chunk loaded based on proximity to the player.
+##
+## Intended to be the building block for a map, where all chunks are contiguous and loaded based on distance from player.
+
+@export_flags_3d_physics var loader_layers: int = ProjectSettings.get_setting(SETTINGS_PATH + "map_loader_layers", 1024)
+
+
+func setup() -> void:
+	super.setup()
+
+	collision_mask |= loader_layers
+
+	if not area_entered.is_connected(_on_loader_entered):
+		area_entered.connect(_on_loader_entered)
+	if not area_exited.is_connected(_on_loader_exited):
+		area_exited.connect(_on_loader_exited)
+
+
+func _on_loader_entered(area: Area3D) -> void:
+	if loader_layers & area.collision_layer:
+		fully_load()
+
+
+func _on_loader_exited(area: Area3D) -> void:
+	if loader_layers & area.collision_layer:
+		unload()
+
+
+func _on_chunk_entered(body: Node3D) -> void:
+	body_entered_chunk.emit(body, current_state)
+
+
+func _on_chunk_exited(body: Node3D) -> void:
+	body_exited_chunk.emit(body, current_state)

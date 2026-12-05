@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dedjgqpfq750l"]
 
-[ext_resource type="PackedScene" uid="uid://chqgsn4tbql6m" path="res://src/chunk_test/room.tscn" id="1_7bspe"]
+[ext_resource type="PackedScene" uid="uid://chqgsn4tbql6m" path="res://src/room_chunk_test/room.tscn" id="1_7bspe"]
 [ext_resource type="Script" uid="uid://cloey3ejfoacx" path="res://addons/chunks_and_portals/portals/portal.gd" id="2_hd56n"]
 [ext_resource type="PackedScene" uid="uid://d4np1lepbxahe" path="res://src/player.tscn" id="3_4vbm2"]
 [ext_resource type="Script" uid="uid://gv0frurg1fls" path="res://addons/chunks_and_portals/chunks/chunk_submodules/chunk_link.gd" id="3_5d81k"]

@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="chunks_and_portals"
-run/main_scene="uid://dedjgqpfq750l"
+run/main_scene="uid://c4lxbdvnbl7ui"
 config/features=PackedStringArray("4.6")
 config/icon="res://icon.png"
+
+[chunks_and_portals]
+
+global_chunk_settings/transient_1_layers=2964386063
 
 [editor_plugins]
 

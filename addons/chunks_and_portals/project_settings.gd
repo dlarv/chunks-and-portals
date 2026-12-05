@@ -14,6 +14,7 @@ func create_settings() -> void:
 	add_custom_setting("transient_2_layers", 512, TYPE_INT, PROPERTY_HINT_LAYERS_3D_PHYSICS)
 	add_custom_setting("limited_visual_layers", 2, TYPE_INT, PROPERTY_HINT_LAYERS_3D_RENDER)
 	add_custom_setting("limited_visual_mask", 1, TYPE_INT, PROPERTY_HINT_LAYERS_3D_RENDER)
+	add_custom_setting("map_loader_layers", 1024, TYPE_INT, PROPERTY_HINT_LAYERS_3D_PHYSICS)
 
 	subcategory = "chunk_submodules"
 	add_custom_setting("chunk_link_load_mode", 0, TYPE_INT, PROPERTY_HINT_ENUM, chunk_states)
