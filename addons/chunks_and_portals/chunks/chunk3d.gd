@@ -51,7 +51,7 @@ enum ChunkSubState {
 ## e.g. objects which are not child of Chunk.
 @export var managed_objects: Array[Node]
 ## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
-@export var unload_mode: ChunkState
+@export var unload_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/global_chunk_settings/unload_mode")
 
 var loader: Node3D = null
 var is_loaded := false
