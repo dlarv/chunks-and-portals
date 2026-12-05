@@ -37,7 +37,6 @@ func setup() -> void:
 
 func _update_state(next_state:=ChunkState.LOAD_FULLY) -> void:
 	var prev_visual_state := current_visual_state
-	var prev_physics_state := current_physics_state
 	super._update_state(next_state)
 
 	# if visual LIMIT mode, only render on selected layers

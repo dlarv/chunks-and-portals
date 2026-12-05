@@ -43,7 +43,7 @@ func _on_body_entered(body: Node3D) -> void:
 	body.global_position = other_side + total_offset
 
 
-func _on_body_exited(body: Node3D) -> void:
+func _on_body_exited(_body: Node3D) -> void:
 	if link:
 		link.disabled = false
 

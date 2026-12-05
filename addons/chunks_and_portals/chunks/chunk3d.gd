@@ -62,14 +62,14 @@ var is_loaded := false
 var current_state := ChunkState.LOAD_FULLY
 var current_physics_state: ChunkSubState:
 	get:
-		return (current_state >> 4)
+		return current_state >> 4 as ChunkSubState
 	set(val):
-		current_state = (current_state & 0x0F) + (val << 4)
+		current_state = (current_state & 0x0F) + (val << 4) as ChunkState
 var current_visual_state: ChunkSubState:
 	get:
-		return current_state & 0x0F
+		return current_state & 0x0F as ChunkSubState
 	set(val):
-		current_state = (current_state & 0xF0) + val
+		current_state = (current_state & 0xF0) + val as ChunkState
 
 
 func _ready() -> void:
@@ -141,8 +141,8 @@ func _update_state(next_state:=ChunkState.LOAD_FULLY) -> void:
 
 ## Updates current_state components only if next_state isn't IGNORE.
 func _modify_chunk_state(next_state: ChunkState) -> void:
-	var physics := next_state >> 4
-	var visual := next_state & 0x0F
+	var physics := next_state >> 4 as ChunkSubState
+	var visual := next_state & 0x0F as ChunkSubState
 	if physics != ChunkSubState.IGNORE:
 		current_physics_state = physics
 	if visual != ChunkSubState.IGNORE:
@@ -153,15 +153,15 @@ func _modify_chunk_state(next_state: ChunkState) -> void:
 
 ## Fully loads both physics and visual components of Chunk, then emits loaded signal.
 ## If unload_mode_override is provided, Chunk state will be changed to that.
-func fully_load(load_mode_override:ChunkState=-1) -> void:
-	if load_mode_override == -1:
+func fully_load(load_mode_override:=ChunkState.NIL) -> void:
+	if load_mode_override == ChunkState.NIL:
 		load_mode_override = ChunkState.LOAD_FULLY
 	_update_state(load_mode_override)
 	loaded.emit()
 
 ## Unloads one or both components of Chunk, then emits unloaded signal.
 ## If unload_mode_override is provided, Chunk state will be changed to that.
-func unload(suppress_signal:=false, unload_mode_override:ChunkState=-1) -> void:
+func unload(suppress_signal:=false, unload_mode_override:=ChunkState.NIL) -> void:
 	is_loaded = false
 
 	if unload_mode_override < 0 or unload_mode_override > len(ChunkState):
@@ -175,7 +175,7 @@ func unload(suppress_signal:=false, unload_mode_override:ChunkState=-1) -> void:
 
 ## Partially loads one or both components of Chunk.
 ## If unload_mode_override is provided, Chunk state will be changed to that.
-func partially_load(override:ChunkState=-1) -> void:
+func partially_load(override:=ChunkState.NIL) -> void:
 	if override == -1:
 		override = ChunkState.PARTIAL_BOTH
 
@@ -280,8 +280,8 @@ func _retrieve_visual_instances(mask: int, rids: Array, layers: Array, override_
 ## select: should be either Chunk3D.VISUAL or Chunk3D.PHYSICS.
 static func get_sub_state(select: int, mode: ChunkState) -> ChunkSubState:
 	if select == VISUAL:
-		return mode & 0x0F
-	return mode >> 4
+		return mode & 0x0F as ChunkSubState
+	return mode >> 4 as ChunkSubState
 
 
 ## Returns a Callable that is applied to every managed node.

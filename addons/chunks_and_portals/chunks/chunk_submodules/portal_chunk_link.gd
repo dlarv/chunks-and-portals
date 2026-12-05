@@ -2,7 +2,6 @@ extends Node
 class_name PortalChunkLink
 ## Combines ChunkLink and TargetedLoader, optimized to work specifically with Portals.
 
-
 var chunk_a: Chunk3D
 var chunk_b: Chunk3D
 var viewport: PortalViewport

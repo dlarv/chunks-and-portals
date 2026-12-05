@@ -27,7 +27,7 @@ func _ready() -> void:
 		_initial_transforms.append(entity.global_transform)
 
 
-func _on_body_exited_chunk(body: Node3D, new_state: ChunkState) -> void:
+func _on_body_exited_chunk(_body: Node3D, new_state: ChunkState) -> void:
 	if Chunk3D.get_sub_state(Chunk3D.PHYSICS, new_state) != ChunkSubState.NONE:
 		return
 

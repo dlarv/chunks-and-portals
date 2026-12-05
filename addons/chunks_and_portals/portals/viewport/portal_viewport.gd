@@ -92,7 +92,7 @@ func _ready() -> void:
 		add_child(chunk_link)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if Engine.is_editor_hint(): return
 	elif not is_on_screen: return
 	elif link == null: return

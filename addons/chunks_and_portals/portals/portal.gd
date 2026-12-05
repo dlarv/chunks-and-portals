@@ -3,7 +3,6 @@ extends Node3D
 class_name Portal
 ## Container class for PortalDisplacer and PortalViewport. Provides tools and gizmos for easier editing.
 
-signal offset_updated(new_offset: Vector3)
 signal link_updated(link: Portal)
 
 @export var link: Portal:
