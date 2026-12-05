@@ -7,6 +7,8 @@ class_name MapChunk3D
 
 @export_storage var loader_layers := -1
 
+var is_in_radius := false
+
 
 func setup() -> void:
 	super.setup()
@@ -23,15 +25,18 @@ func setup() -> void:
 
 func _on_loader_entered(area: Area3D) -> void:
 	if loader_layers & area.collision_layer:
-		fully_load()
+		partially_load()
+		is_in_radius = true
 
 
 func _on_loader_exited(area: Area3D) -> void:
 	if loader_layers & area.collision_layer:
 		unload()
+		is_in_radius = false
 
 
 func _on_chunk_entered(body: Node3D) -> void:
+	fully_load()
 	body_entered_chunk.emit(body, current_state)
 
 
