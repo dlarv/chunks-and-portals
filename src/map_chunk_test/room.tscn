@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://dg5rvf6mm2j6p"]
+
+[ext_resource type="Script" uid="uid://bgg03il2dpm8w" path="res://addons/chunks_and_portals/chunks/map_chunk3d.gd" id="1_umwrs"]
+[ext_resource type="Texture2D" uid="uid://j2x3uq4aqbuo" path="res://assets/Dark/texture_01.png" id="2_n0yoa"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bcsvd"]
+albedo_texture = ExtResource("2_n0yoa")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eqydq"]
+size = Vector3(11, 11, 11)
+
+[node name="Room" type="Area3D" unique_id=1121789003]
+collision_layer = 0
+collision_mask = 256
+script = ExtResource("1_umwrs")
+loader_layers = 1024
+unload_mode = 0
+metadata/_custom_type_script = "uid://bgg03il2dpm8w"
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2072453814]
+use_collision = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" unique_id=465040277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(10, 1, 10)
+material = SubResource("StandardMaterial3D_bcsvd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=664623671]
+shape = SubResource("BoxShape3D_eqydq")

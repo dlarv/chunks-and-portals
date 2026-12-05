@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://c4lxbdvnbl7ui"]
+
+[ext_resource type="Script" uid="uid://cpdntxvjgi5ih" path="res://src/map_chunk_test/map_chunk_test.gd" id="1_i1frf"]
+[ext_resource type="Script" uid="uid://275scp4h71ib" path="res://addons/character_controller/controllers/standard_rb_controller.gd" id="2_4pny0"]
+[ext_resource type="Script" uid="uid://crmj0b2vkeg8d" path="res://src/gun.gd" id="4_0mtou"]
+[ext_resource type="Script" uid="uid://bnapp63tpqjfd" path="res://addons/chunks_and_portals/chunks/chunk_submodules/proximity_loader.gd" id="4_4pny0"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0bhed"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_m0rpm"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4pny0"]
+radius = 10.0
+
+[node name="MapChunkTest" type="Node3D" unique_id=980435556]
+script = ExtResource("1_i1frf")
+
+[node name="Player" type="RigidBody3D" parent="." unique_id=1398647459]
+collision_layer = 257
+axis_lock_angular_x = true
+axis_lock_angular_z = true
+can_sleep = false
+contact_monitor = true
+max_contacts_reported = 100
+angular_damp = 5.0
+script = ExtResource("2_4pny0")
+move_left_action = "move_left"
+move_right_action = "move_right"
+move_up_action = "move_up"
+move_down_action = "move_down"
+ignore_rotation = false
+metadata/_custom_type_script = "uid://275scp4h71ib"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=532565105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_0bhed")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player" unique_id=791566180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_m0rpm")
+
+[node name="Gun" type="Node3D" parent="Player" unique_id=1426369146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3035387, -0.9014123)
+script = ExtResource("4_0mtou")
+speed = 5000.0
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=1833832710]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 20, 0)
+
+[node name="ProximityLoader" type="Area3D" parent="Player" unique_id=1742744878]
+script = ExtResource("4_4pny0")
+shape = SubResource("SphereShape3D_4pny0")
+loader_layers = 1024
+metadata/_custom_type_script = "uid://bnapp63tpqjfd"

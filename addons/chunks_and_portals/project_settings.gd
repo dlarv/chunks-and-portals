@@ -19,8 +19,12 @@ func create_settings() -> void:
 	subcategory = "chunk_submodules"
 	add_custom_setting("chunk_link_load_mode", 0, TYPE_INT, PROPERTY_HINT_ENUM, chunk_states)
 
+	var default_sphere := SphereShape3D.new()
+	default_sphere.radius = 50
+	add_custom_setting("proximity_loader_shape", default_sphere, TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "Shape3D")
 
-func add_custom_setting(name: String, val: Variant, type: Variant.Type, hint: PropertyHint, hint_str:=""):
+
+func add_custom_setting(name: String, val: Variant, type: Variant.Type, hint:=-1, hint_str:=""):
 	var path := "%s/%s/%s" % [CUSTOM_SETTING_ROOT_PATH, subcategory, name]
 	
 	if not ProjectSettings.has_setting(path): 
@@ -28,14 +32,15 @@ func add_custom_setting(name: String, val: Variant, type: Variant.Type, hint: Pr
 
 	ProjectSettings.set_initial_value(path, val)
 
-	var prop_info := {
-		"name": path,
-		"type": type,
-		"hint": hint,
-	}
-	if not hint_str.is_empty():
-		prop_info["hint_string"] = hint_str
-	ProjectSettings.add_property_info(prop_info)
+	if hint != -1:
+		var prop_info := {
+			"name": path,
+			"type": type,
+			"hint": hint,
+		}
+		if not hint_str.is_empty():
+			prop_info["hint_string"] = hint_str
+		ProjectSettings.add_property_info(prop_info)
 
 	ProjectSettings.set_order(path, offset)
 	offset += 1
