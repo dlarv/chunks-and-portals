@@ -10,8 +10,9 @@ const UPDATE_DELAY := 0.001
 @export var linked_chunks: Array[Chunk3D]
 ## If null, defaults to ChunkLink's parent
 @export var target_chunk: Chunk3D
+
 ## State target_chunk should be in when linked target_chunk is loaded
-@export var load_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/chunk_submodules/chunk_link_load_mode", ChunkState.UNLOAD_FULLY)
+@export_storage var load_mode := ChunkState.NIL
 
 var is_chunk_loaded: bool:
 	get:
@@ -22,6 +23,9 @@ var _timer: Timer
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
+
+	if load_mode == ChunkState.NIL:
+		load_mode = ProjectSettings.get_setting("chunks_and_portals/chunk_submodules/chunk_link_load_mode", ChunkState.PARTIAL_BOTH)
 
 	if target_chunk != null:
 		pass

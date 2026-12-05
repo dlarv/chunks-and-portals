@@ -36,6 +36,7 @@ enum ChunkState {
 	PARTIAL_VISUAL = 0x01, ## Chunk physics is frozen and chunk is only rendered on limited visual layers.
 	PARTIAL_BOTH = 0x11,   ## Like LIMIT_VISUAL, but physics isn't frozen.
 	LOAD_FULLY = 0x22,	   ## Chunk will be fully loaded at all times.
+	NIL = -1,			   ## For internal use only
 }
 
 ## Determines behaviour when loading Chunk, either fully or partially.
@@ -52,8 +53,9 @@ enum ChunkSubState {
 ## Whitelist for objects that should be loaded/unloaded by Chunk, but otherwise wouldn't be.
 ## e.g. objects which are not child of Chunk.
 @export var managed_objects: Array[Node]
+
 ## When Chunk is unloaded, determines which state it should be. See ChunkState for more info.
-@export var unload_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/global_chunk_settings/unload_mode", ChunkState.UNLOAD_FULLY)
+@export_storage var unload_mode := ChunkState.NIL
 
 var loader: Node3D = null
 var is_loaded := false
@@ -72,6 +74,8 @@ var current_visual_state: ChunkSubState:
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
+	if unload_mode == ChunkState.NIL:
+		unload_mode = ProjectSettings.get_setting(SETTINGS_PATH + "unload_mode", ChunkState.UNLOAD_FULLY)
 
 	setup()
 
@@ -305,3 +309,11 @@ static func get_loader(select: int, prev: ChunkSubState, next: ChunkSubState) ->
 
 ## Returned by Chunk3D.get_loader() when substate is IGNORE.
 static func NO_OP(_obj): pass
+
+
+func _property_can_revert(property: StringName) -> bool:
+	return property == "unload_mode"
+
+
+func _property_get_revert(_property: StringName) -> Variant:
+	return ProjectSettings.get_setting("chunks_and_portals/global_chunk_settings/unload_mode", ChunkState.UNLOAD_FULLY)

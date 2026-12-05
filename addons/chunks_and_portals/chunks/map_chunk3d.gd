@@ -5,12 +5,14 @@ class_name MapChunk3D
 ##
 ## Intended to be the building block for a map, where all chunks are contiguous and loaded based on distance from player.
 
-@export_flags_3d_physics var loader_layers: int = ProjectSettings.get_setting(SETTINGS_PATH + "map_loader_layers", 1024)
+@export_storage var loader_layers := -1
 
 
 func setup() -> void:
 	super.setup()
 
+	if loader_layers == -1:
+		loader_layers = ProjectSettings.get_setting(SETTINGS_PATH + "map_loader_layers", 1024)
 	collision_mask |= loader_layers
 
 	if not area_entered.is_connected(_on_loader_entered):

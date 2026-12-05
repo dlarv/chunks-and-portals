@@ -5,20 +5,30 @@ class_name RoomChunk3D
 ##
 ## A room, floating in a void, usually connected to other rooms by Portals.
 
-@export_flags_3d_physics var transient_1_layers: int = ProjectSettings.get_setting(SETTINGS_PATH + "transient_1_layers", 256)
+## Objects which full load chunk upon entering.
+@export_storage var transient_1_layers: int
 ## Objects which only load physics when entering chunk
-@export_flags_3d_physics var transient_2_layers: int = ProjectSettings.get_setting(SETTINGS_PATH + "transient_2_layers", 512)
+@export_storage var transient_2_layers: int
 ## If chunk's visuals are partially unloaded, all VisualInstance3Ds will be changed to only render on these layers.
 ## Once chunk is fully loaded/unloaded, render layers will be reverted to original values.
-@export_flags_3d_render var limited_visual_layers: int = ProjectSettings.get_setting(SETTINGS_PATH + "limited_visual_layers", 2)
+@export_storage var limited_visual_layers: int
 ## If greater than 0, partially unloading visuals will only affect VisualInstance3Ds that are on these layers.
-@export_flags_3d_render var limited_visual_mask: int = ProjectSettings.get_setting(SETTINGS_PATH + "limited_visual_mask", 1)
+@export_storage var limited_visual_mask: int
 
 var _initial_visual_layers: Array[int]
 var _visual_rids: Array[RID] = []
 
 
 func setup() -> void:
+	if transient_1_layers == -1:
+		transient_1_layers = ProjectSettings.get_setting(SETTINGS_PATH + "transient_1_layers", 256)
+	if transient_2_layers == -1:
+		transient_2_layers = ProjectSettings.get_setting(SETTINGS_PATH + "transient_2_layers", 512)
+	if limited_visual_layers == -1:
+		limited_visual_layers = ProjectSettings.get_setting(SETTINGS_PATH + "limited_visual_layers", 2)
+	if limited_visual_mask == -1:
+		limited_visual_mask = ProjectSettings.get_setting(SETTINGS_PATH + "limited_visual_mask", 1)
+
 	# Ensure mask watches for specials layers
 	collision_mask |= transient_1_layers
 	collision_mask |= transient_2_layers
