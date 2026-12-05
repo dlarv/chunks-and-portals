@@ -31,6 +31,8 @@ func _ready() -> void:
 		push_warning("ChunkLink(%s) is not child of Chunk3D and doesn't have an override.")
 		return
 
+	target_chunk.ignore_object(self)
+
 	target_chunk.loaded.connect(_start_timer)
 	target_chunk.unloaded.connect(_start_timer)
 
