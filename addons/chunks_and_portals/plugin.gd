@@ -21,13 +21,12 @@ const EnvironmentScene := preload("uid://chg54a0ew11s5")
 const EnvironmentIcon := preload("uid://dvb1jvq065gb0")
 const PortalGizmo := preload("uid://c7i3eifdpdlfa")
 const ConnectorGizmo:= preload("uid://co6o54qxfytx1")
+const CustomProjectSettings := preload("uid://ir8etv2gmrgl")
 # const Toolbar := preload("uid://d0s4pshmymsdu")
-
-const CUSTOM_SETTING_ROOT_PATH := "chunks_and_portals"
-const CUSTOM_SETTING_ORDER_OFFSET := 1000
 
 var portal_gizmo = PortalGizmo.new()
 var connector_gizmo = ConnectorGizmo.new()
+var project_settings = CustomProjectSettings.new()
 # var toolbar = Toolbar.instantiate()
 
 
@@ -55,83 +54,3 @@ func _enter_tree() -> void:
 	# add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
 	# toolbar.portal_gizmo = portal_gizmo
 
-	_create_settings()
-
-
-
-
-func _exit_tree() -> void:
-	remove_custom_type("Portal")
-	remove_custom_type("PortalDisplacer")
-	remove_custom_type("PortalViewport")
-	remove_custom_type("Chunk3D")
-	remove_custom_type("ChunkLink")
-	remove_custom_type("ChunkReset")
-	remove_custom_type("TargetedLoader")
-	remove_custom_type("PortalChunkLink")
-	remove_custom_type("ChunkEnvironment")
-
-	remove_node_3d_gizmo_plugin(portal_gizmo)
-	remove_node_3d_gizmo_plugin(connector_gizmo)
-	# remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
-	# toolbar.queue_free()
-
-
-func _create_settings() -> void:
-	var setting_path := add_custom_setting("global_chunk_settings", "unload_mode", 0)
-	var prop_info := {
-		"name": setting_path,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_ENUM,
-		"hint_string": ",".join(ChunkScene.ChunkState.keys())
-	}
-	ProjectSettings.add_property_info(prop_info)
-	ProjectSettings.set_order(setting_path, CUSTOM_SETTING_ORDER_OFFSET)
-
-	setting_path = add_custom_setting("global_chunk_settings", "transient_1_layers", 256)
-	prop_info = {
-		"name": setting_path,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_LAYERS_3D_PHYSICS,
-	}
-	ProjectSettings.add_property_info(prop_info)
-	ProjectSettings.set_order(setting_path, CUSTOM_SETTING_ORDER_OFFSET + 1)
-
-	setting_path = add_custom_setting("global_chunk_settings", "transient_2_layers", 512)
-	prop_info = {
-		"name": setting_path,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_LAYERS_3D_PHYSICS,
-	}
-	ProjectSettings.add_property_info(prop_info)
-	ProjectSettings.set_order(setting_path, CUSTOM_SETTING_ORDER_OFFSET + 2)
-
-	setting_path = add_custom_setting("global_chunk_settings", "limited_visual_layers", 2)
-	prop_info = {
-		"name": setting_path,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_LAYERS_3D_RENDER,
-	}
-	ProjectSettings.add_property_info(prop_info)
-	ProjectSettings.set_order(setting_path, CUSTOM_SETTING_ORDER_OFFSET + 3)
-
-	setting_path = add_custom_setting("global_chunk_settings", "limited_visual_mask", 1)
-	prop_info = {
-		"name": setting_path,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_LAYERS_3D_RENDER,
-	}
-	ProjectSettings.add_property_info(prop_info)
-	ProjectSettings.set_order(setting_path, CUSTOM_SETTING_ORDER_OFFSET + 4)
-
-
-func add_custom_setting(subcategory: String, setting_name: String, value: Variant, restart:=false) -> String:
-	var path := "%s/%s/%s" % [CUSTOM_SETTING_ROOT_PATH, subcategory, setting_name]
-	
-	if not ProjectSettings.has_setting(path): 
-		ProjectSettings.set_setting(path, value)
-
-	ProjectSettings.set_initial_value(path, value)
-	ProjectSettings.set_restart_if_changed(path, restart)
-
-	return path

@@ -24,6 +24,8 @@ signal body_exited_chunk(body: Node3D, new_state: ChunkState)
 
 const VISUAL := 0
 const PHYSICS := 1
+const SETTINGS_PATH := "chunks_and_portals/global_chunk_settings/"
+
 
 ## Determines behavior of chunk when unloaded.
 ## Can be used as a bitmap. High nybble encode physics state, lower encode visual.

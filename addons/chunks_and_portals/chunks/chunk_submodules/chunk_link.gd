@@ -11,7 +11,7 @@ const UPDATE_DELAY := 0.001
 ## If null, defaults to ChunkLink's parent
 @export var target_chunk: Chunk3D
 ## State target_chunk should be in when linked target_chunk is loaded
-@export var load_mode: ChunkState
+@export var load_mode: ChunkState = ProjectSettings.get_setting("chunks_and_portals/chunk_submodules/chunk_link_load_mode")
 
 var is_chunk_loaded: bool:
 	get:
