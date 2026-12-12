@@ -23,6 +23,7 @@ var camera_origin: Node3D
 var camera: Camera3D
 var relative_player: Marker3D
 var notifier: VisibleOnScreenNotifier3D
+var disabled := false
 
 var is_on_screen: bool:
 	get:
@@ -94,6 +95,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint(): return
+	elif disabled: return
 	elif not is_on_screen: return
 	elif link == null: return
 

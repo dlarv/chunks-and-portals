@@ -4,12 +4,13 @@ class_name Portal
 ## Container class for PortalDisplacer and PortalViewport. Provides tools and gizmos for easier editing.
 
 signal link_updated(link: Portal)
+signal displacer_activated
 
 @export var link: Portal:
 	set(val):
 		link = val
 		link_updated.emit(val)
-@export var size: Vector3
+@export var size: Vector3: set = set_size
 
 @export_group("Viewport")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var use_viewport := true
@@ -75,6 +76,7 @@ func init_viewport() -> void:
 
 func init_displacer() -> void:
 	displacer = get_portal_displacer()
+	displacer.activated.connect(func(): displacer_activated.emit())
 
 	if link != null:
 		displacer.link = link.get_portal_displacer()
@@ -155,3 +157,71 @@ func set_offset(val: Vector3, update_link: bool) -> void:
 	if link and update_link:
 		link.set_offset(-val, false)
 
+
+func set_disabled(val: bool) -> void:
+	displacer.disabled = val
+	viewport.disabled = val
+
+
+func set_size(val: Vector3) -> void:
+	size = val
+
+	if displacer:
+		if displacer.shape == null:
+			displacer.shape = BoxShape3D.new()
+		displacer.shape.size = val
+	
+	if not viewport:
+		return
+
+	if not detect_forward_face:
+		viewport.size = val
+		return
+
+
+	var x := size.x / 2
+	var y := size.y / 2
+	var z := size.z / 2
+
+	var min_dist := INF
+	var min_axis := 0
+	var handles: Array[Vector3] = [
+		Vector3(x, 0, 0),
+		Vector3(-x, 0, 0),
+		Vector3(0, y, 0),
+		Vector3(0, -y, 0),
+		Vector3(0, 0, z),
+		Vector3(0, 0, -z),
+	]
+
+	for axis in len(handles):
+		var point := handles[axis]
+		var curr_dist := point.distance_to(offset)
+		if curr_dist < min_dist:
+			min_dist = curr_dist
+			min_axis = axis
+
+	if plane_mesh == null:
+		plane_mesh = PlaneMesh.new()
+	else:
+		# Ensure Portal is the only owner of its mesh (i.e. if Portal was duplicated in editor)
+		plane_mesh = plane_mesh.duplicate()
+
+	if mesh_instance != null:
+		mesh_instance.mesh = plane_mesh
+
+	plane_mesh.center_offset = handles[min_axis]
+
+	match min_axis:
+		0,1: # X axis
+			plane_mesh.orientation = PlaneMesh.Orientation.FACE_X
+			plane_mesh.size = Vector2(size.z, size.y)
+			plane_mesh.flip_faces = min_axis == 1
+		2,3: # Y axis
+			plane_mesh.orientation = PlaneMesh.Orientation.FACE_Y
+			plane_mesh.size = Vector2(size.x, size.z)
+			plane_mesh.flip_faces = min_axis == 3
+		4,5: # Z axis
+			plane_mesh.orientation = PlaneMesh.Orientation.FACE_Z
+			plane_mesh.size = Vector2(size.x, size.y)
+			plane_mesh.flip_faces = min_axis == 5

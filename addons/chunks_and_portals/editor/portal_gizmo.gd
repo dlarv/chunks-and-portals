@@ -95,16 +95,19 @@ func _draw_edit_box() -> void:
 	if not portal.use_viewport or not portal.detect_forward_face:
 		return
 
-	var min_dist := INF
-	var min_axis := 0
-	for axis in len(handles):
-		var point := handles[axis]
-		var curr_dist := point.distance_to(portal.offset)
-		if curr_dist < min_dist:
-			min_dist = curr_dist
-			min_axis = axis
+	portal.set_size(portal.size)
+	add_mesh(portal.plane_mesh, offset_material, Transform3D.IDENTITY)
 
-	_draw_viewport_mesh(min_axis, handles[min_axis])
+	# var min_dist := INF
+	# var min_axis := 0
+	# for axis in len(handles):
+	# 	var point := handles[axis]
+	# 	var curr_dist := point.distance_to(portal.offset)
+	# 	if curr_dist < min_dist:
+	# 		min_dist = curr_dist
+	# 		min_axis = axis
+	#
+	# _draw_viewport_mesh(min_axis, handles[min_axis])
 
 
 func _draw_viewport_mesh(axis: int, pos: Vector3) -> void:
@@ -135,7 +138,6 @@ func _draw_viewport_mesh(axis: int, pos: Vector3) -> void:
 			mesh.size = Vector2(size.x, size.y)
 			mesh.flip_faces = axis == 5
 
-	add_mesh(mesh, offset_material, trans)
 
 
 func _draw_offset_indicator() -> void:

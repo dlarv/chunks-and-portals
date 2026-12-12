@@ -24,7 +24,7 @@ func _enter_tree() -> void:
 		push_warning("ChunkEnvironment(%s) is not child of Chunk3D and doesn't have an override.")
 		return
 
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	target_chunk.ignore_object(self)
 
 	if try_use_world_environment and world_environment == null:
 		var envs := get_tree().get_root().find_children("", "WorldEnvironment", true, false)
